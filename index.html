@@ -1,0 +1,4209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gacha">
+  <meta name="theme-color" content="#17123a">
+  <link rel="manifest" href="./manifest.json">
+  <title>Gacha của tôi</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(120% 70% at 50% 0, #3c2f8f, #17123a 60%, #0d0a24) fixed;
+      color: #f5f1ff;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+    #app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 104px;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+    button, input, select {
+      font: inherit;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+    }
+    select {
+      background: #0d0a24e6;
+      color: #f5f1ff;
+      border: 1px solid #ffffff40;
+      outline: none;
+    }
+    input {
+      background: #0d0a24b3;
+      color: #f5f1ff;
+      border: 1px solid #ffffff35;
+      outline: none;
+    }
+    input:focus {
+      border-color: #ffd36b;
+    }
+    button {
+      background: linear-gradient(#ffe39a, #ffb938);
+      color: #2a1d52;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #a96b14;
+      transition: transform 0.08s ease;
+    }
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #a96b14;
+    }
+    button:disabled {
+      filter: grayscale(1);
+      opacity: .45;
+      cursor: default;
+      transform: none;
+      box-shadow: 0 4px 0 #a96b14;
+    }
+    button.danger {
+      background: linear-gradient(#ff9a9a, #e04848);
+      color: #fff;
+      box-shadow: 0 4px 0 #8a1f1f;
+    }
+    button.danger:active {
+      box-shadow: 0 1px 0 #8a1f1f;
+    }
+
+    /* Màn hình đăng nhập căn giữa */
+    .login-box {
+      max-width: 420px;
+      margin: 14vh auto 0;
+      padding: 32px 24px;
+      text-align: center;
+      background: #ffffff10;
+      border: 1px solid #ffffff28;
+      border-radius: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .login-box h1 {
+      margin-bottom: 8px;
+      font-size: 28px;
+      color: #ffd36b;
+    }
+    .login-box p {
+      margin: 0 0 20px;
+      color: #d6cff7;
+      font-size: 14px;
+    }
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    .login-form input {
+      width: 100%;
+    }
+    .login-err {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: #ff8a8a;
+      font-size: 13px;
+    }
+
+    /* Thanh thông tin trên cùng */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: #0007;
+      border: 1px solid #ffffff30;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+    }
+    .chip.adm {
+      border-color: #ff6b6b;
+      color: #ffb3b3;
+    }
+    .xp {
+      height: 7px;
+      background: #0008;
+      border-radius: 9px;
+      margin: 10px 0 8px;
+      overflow: hidden;
+    }
+    .xp i {
+      display: block;
+      height: 100%;
+      background: #6ff0d0;
+      transition: width 0.25s ease;
+    }
+
+    /* Khung thông báo cố định chiều cao tránh giật layout */
+    .msg-bar {
+      min-height: 24px;
+      margin: 6px 0 12px;
+      text-align: center;
+      color: #ffe39a;
+      font-size: 14px;
+    }
+
+    /* Thanh điều hướng dưới đáy */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: #0d0a24f2;
+      border-top: 1px solid #ffffff25;
+      backdrop-filter: blur(8px);
+    }
+    nav button {
+      flex: 1;
+      max-width: 145px;
+      padding: 7px 4px;
+      font-size: 12px;
+      background: none;
+      color: #bdb4ee;
+      box-shadow: none;
+      border-radius: 14px;
+    }
+    nav button:active {
+      transform: none;
+      box-shadow: none;
+    }
+    nav button.on {
+      background: #ffffff1c;
+      color: #ffd36b;
+    }
+    nav span {
+      display: block;
+      font-size: 21px;
+      margin-bottom: 2px;
+    }
+
+    /* Khối nội dung & Banner */
+    .panel {
+      background: #ffffff0d;
+      border: 1px solid #ffffff20;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .pity-note {
+      text-align: center;
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #d6cff7;
+    }
+    .banner {
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 2px solid #ffffff40;
+      background: linear-gradient(140deg, #5b46c9, #2a8fb8);
+      margin-bottom: 16px;
+    }
+    .banner.lim {
+      background: linear-gradient(140deg, #c9468e, #e58a35);
+    }
+    .banner h2 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+    .banner p {
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+      align-items: center;
+      justify-content: center;
+    }
+    .item {
+      background: #ffffff12;
+      border: 1px solid #ffffff18;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0;
+    }
+
+    /* Khu vực Đào tài nguyên */
+    .mine-zone {
+      text-align: center;
+      padding: 36px 20px;
+    }
+    .mine-btn {
+      font-size: 20px;
+      padding: 18px 40px;
+      margin: 8px 0 16px;
+    }
+    .mine-bag {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #ffffff20;
+      text-align: left;
+    }
+    .mine-bag h3 {
+      font-size: 15px;
+      color: #ffd36b;
+      margin-bottom: 10px;
+    }
+
+    /* Lưới thẻ nhân vật & Hệ thống 5 Sao + Khung Nâng Cấp */
+    @property --holo-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes holo-spin {
+      to { --holo-angle: 360deg; }
+    }
+    @keyframes foil-sweep {
+      0%, 55% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    @keyframes prism-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes rainbow-glow {
+      0% { box-shadow: 0 0 18px #ff4d4d, 0 0 32px #ff4d4d66, inset 0 0 12px #ffffff55; }
+      20% { box-shadow: 0 0 18px #ffb84d, 0 0 32px #ffb84d66, inset 0 0 12px #ffffff55; }
+      40% { box-shadow: 0 0 18px #4dff88, 0 0 32px #4dff8866, inset 0 0 12px #ffffff55; }
+      60% { box-shadow: 0 0 18px #4dd2ff, 0 0 32px #4dd2ff66, inset 0 0 12px #ffffff55; }
+      80% { box-shadow: 0 0 18px #b84dff, 0 0 32px #b84dff66, inset 0 0 12px #ffffff55; }
+      100% { box-shadow: 0 0 18px #ff4d4d, 0 0 32px #ff4d4d66, inset 0 0 12px #ffffff55; }
+    }
+    @keyframes rainbow-text {
+      0% { color: #ff7b7b; }
+      25% { color: #ffe066; }
+      50% { color: #6ff0d0; }
+      75% { color: #82caff; }
+      100% { color: #ff7b7b; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 16px;
+      flex: 1;
+    }
+    .grid.reveal {
+      grid-template-columns: repeat(5, minmax(100px, 134px));
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 600px) {
+      .grid.reveal {
+        grid-template-columns: repeat(auto-fit, minmax(96px, 120px));
+      }
+    }
+    .card.PART {
+      --c: #64748b;
+      border-color: #94a3b8;
+      background: linear-gradient(160deg, #334155, #1e293b 65%, #0f172a);
+      cursor: default;
+      box-shadow: 0 4px 12px #00000066;
+    }
+    .card.PART:hover {
+      transform: none;
+    }
+    .part-icon {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      padding-bottom: 28px;
+      z-index: 1;
+      filter: drop-shadow(0 4px 8px #00000080);
+    }
+    .rar-badge.PART {
+      background: linear-gradient(135deg, #cbd5e1, #475569);
+      color: #0f172a;
+    }
+    .card {
+      aspect-ratio: 2/3;
+      border: 3px solid var(--c);
+      border-radius: 15px;
+      background-color: #221b52;
+      background-image: linear-gradient(#0000, var(--c));
+      background-clip: padding-box;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      font-size: 12px;
+      text-align: center;
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+    }
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .card b {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      background: #0d0a24e8;
+      padding: 6px 4px;
+      line-height: 1.3;
+      border-top: 1px solid #ffffff1a;
+    }
+    /* Màu nền / viền theo độ hiếm nhân vật (SSR+, SSR, SR, R) */
+    .SSR\+\+ , .SSR\+ {
+      --c: #ff4d4d;
+      box-shadow: 0 0 16px #ff4d4d99;
+    }
+    .SSR {
+      --c: #ffd36b;
+      box-shadow: 0 0 14px #ffd36b66;
+    }
+    .SR {
+      --c: #c58bff;
+    }
+    .R {
+      --c: #6fb7ff;
+    }
+    .locked {
+      filter: grayscale(1) brightness(.4);
+    }
+
+    /* Huy hiệu độ hiếm ở góc trên bên trái */
+    .rar-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 4;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 6px #00000099;
+    }
+    .rar-badge.SSR\+ {
+      background: linear-gradient(135deg, #ff6b6b, #dc2626);
+      color: #fff;
+    }
+    .rar-badge.SSR {
+      background: linear-gradient(135deg, #fff3b0, #f59e0b);
+      color: #3b1702;
+    }
+    .rar-badge.SR {
+      background: linear-gradient(135deg, #e9d5ff, #9333ea);
+      color: #fff;
+    }
+    .rar-badge.R {
+      background: linear-gradient(135deg, #bae6fd, #0284c7);
+      color: #fff;
+    }
+    .new-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 4;
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #ff4d6d;
+      color: #fff;
+      box-shadow: 0 2px 6px #00000099;
+    }
+
+    /* Hàng 5 ngôi sao dưới tên nhân vật & trong khung thông tin */
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .stars-row.detail-stars {
+      justify-content: flex-start;
+      gap: 5px;
+      font-size: 20px;
+      margin: 6px 0 4px;
+    }
+    .star-off {
+      color: #ffffff26;
+    }
+    .star-on.s1 {
+      color: #cbd5e1;
+      text-shadow: 0 0 5px #94a3b8;
+    }
+    .star-on.s2 {
+      color: #ffd36b;
+      text-shadow: 0 0 7px #f59e0b;
+    }
+    .star-on.s3 {
+      color: #7dd3fc;
+      text-shadow: 0 0 8px #ffffff, 0 0 12px #38bdf8;
+    }
+    .star-on.s4 {
+      color: #ff4d4d;
+      text-shadow: 0 0 8px #ff1a1a, 0 0 14px #dc2626;
+    }
+    .star-on.s5 {
+      animation: rainbow-text 2.2s linear infinite;
+      text-shadow: 0 0 8px #ffffffaa;
+    }
+
+    /* 1 Sao (Đạt 5 con): Viền Sắt dày 5px liền mạch 4 cạnh */
+    .f1 {
+      border: 5px solid transparent;
+      background:
+        linear-gradient(#0000, var(--c)) padding-box,
+        linear-gradient(#221b52, #221b52) padding-box,
+        linear-gradient(135deg, #f8fafc 0%, #94a3b8 45%, #e2e8f0 75%, #64748b 100%) border-box;
+      outline: 2px solid #cbd5e199;
+      outline-offset: 1px;
+      box-shadow: 0 4px 14px #00000080;
+    }
+
+    /* 2 Sao (Đạt 20 con): Viền Vàng dày 5.5px có lớp óng ánh */
+    .f2 {
+      border: 5.5px solid transparent;
+      background:
+        linear-gradient(#0000, var(--c)) padding-box,
+        linear-gradient(#221b52, #221b52) padding-box,
+        linear-gradient(135deg, #fffbeb 0%, #f59e0b 35%, #fef08a 65%, #b45309 100%) border-box;
+      box-shadow: 0 0 14px #fbbf2499, inset 0 0 10px #fde04755;
+    }
+    .f2::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #fff7ad66, transparent);
+      animation: foil-sweep 3.6s infinite;
+    }
+
+    /* 3 Sao (Đạt 40 con): Viền Kim Cương dày 5.5px óng ánh + Hào quang trắng ngoài viền */
+    .f3 {
+      border: 5.5px solid transparent;
+      background:
+        linear-gradient(#0000, var(--c)) padding-box,
+        linear-gradient(#221b52, #221b52) padding-box,
+        linear-gradient(135deg, #e0f2fe 0%, #38bdf8 30%, #ffffff 50%, #0284c7 75%, #bae6fd 100%) border-box;
+      box-shadow: 0 0 16px #ffffffdd, 0 0 28px #ffffff88, inset 0 0 14px #bae6fd88;
+    }
+    .f3::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #ffffff99, transparent);
+      animation: foil-sweep 2.8s infinite;
+    }
+
+    /* 4 Sao (Đạt 70 con): Viền Đỏ Ngọc dày 5.5px óng ánh + Hào quang đỏ ngoài viền */
+    .f4 {
+      border: 5.5px solid transparent;
+      background:
+        linear-gradient(#0000, var(--c)) padding-box,
+        linear-gradient(#221b52, #221b52) padding-box,
+        linear-gradient(135deg, #fecaca 0%, #ef4444 30%, #fff1f2 50%, #b91c1c 75%, #f87171 100%) border-box;
+      box-shadow: 0 0 18px #ff2a2add, 0 0 32px #dc262699, inset 0 0 14px #fca5a577;
+    }
+    .f4::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #fecaca88, transparent);
+      animation: foil-sweep 2.4s infinite;
+    }
+
+    /* 5 Sao MAX (Đạt 100 con): Viền 7 màu dày 6px chạy liên tục + Hào quang cầu vồng + Nền Foil cầu vồng chảy mờ bên trong */
+    .f5 {
+      border: 6px solid transparent;
+      background:
+        linear-gradient(135deg, #ff4d4d38, #ffb84d38, #ffff4d30, #4dff8838, #4dd2ff38, #b84dff38, #ff4da638) padding-box,
+        linear-gradient(#0000, #161038cc) padding-box,
+        linear-gradient(#161038, #161038) padding-box,
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) border-box;
+      background-size: 260% 260%, 100% 100%, 100% 100%, 100% 100%;
+      animation: holo-spin 2.8s linear infinite, rainbow-glow 2.8s linear infinite, prism-flow 4.5s ease infinite;
+    }
+    .f5::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, #ff5e7e44, #ffbe5544, #5ce1e644, #b388ff44, #ff5e7e44);
+      background-size: 300% 300%;
+      animation: prism-flow 3.8s ease infinite;
+    }
+    .f5::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #ffffffaa, transparent);
+      animation: foil-sweep 2s infinite;
+    }
+
+    .reveal .card {
+      animation: flip .45s both;
+    }
+    .reveal .card.f5 {
+      animation: flip .45s both, holo-spin 2.8s linear infinite, rainbow-glow 2.8s linear infinite, prism-flow 4.5s ease infinite;
+    }
+    @keyframes flip {
+      from {
+        transform: rotateY(90deg) scale(.7);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal .card, .f2::after, .f3::after, .f4::after, .f5, .f5::before, .f5::after, .star-on.s5 {
+        animation: none;
+      }
+    }
+
+    /* Bố cục chia cột: Danh sách thẻ BÊN TRÁI, khung BÊN PHẢI chừa sẵn cho thông tin kèm ảnh full */
+    .split {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .series-group {
+      margin-bottom: 20px;
+    }
+    .series-group h3 {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #ffffff20;
+      color: #ffd36b;
+    }
+    aside {
+      width: 320px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #2b2368, #1a1444);
+      border: 1px solid #ffffff35;
+      border-radius: 20px;
+      padding: 18px;
+      position: sticky;
+      top: 14px;
+      line-height: 1.5;
+      min-height: 360px;
+    }
+    aside.empty-detail {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #bdb4ee;
+      font-size: 14px;
+      border-style: dashed;
+    }
+    aside .full-art-box {
+      width: 100%;
+      min-height: 240px;
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #ffffff18, transparent 70%);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    aside .full-art-box.max-art {
+      background:
+        radial-gradient(circle at 50% 45%, #ffffff26, transparent 68%),
+        linear-gradient(125deg, #ff5e7e28, #ffbe5528, #5ce1e628, #b388ff28, #ff5e7e28);
+      background-size: 100% 100%, 300% 300%;
+      animation: prism-flow 4s ease infinite;
+      border: 1px solid #ffffff2a;
+    }
+    aside .full-art-box img {
+      max-width: 100%;
+      max-height: 340px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px #00000080);
+    }
+    aside .full-art-box.locked-art img {
+      filter: grayscale(1) brightness(.45) drop-shadow(0 8px 16px #00000080);
+    }
+    aside h3 {
+      margin-bottom: 6px;
+      color: #ffd36b;
+      font-size: 20px;
+    }
+    aside p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .tier-guide {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #ffffff20;
+      font-size: 12.5px;
+      color: #d6cff7;
+    }
+    @media (max-width: 680px) {
+      aside {
+        position: fixed;
+        top: auto;
+        bottom: 82px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        min-height: auto;
+        max-height: 62vh;
+        overflow-y: auto;
+        z-index: 4;
+        box-shadow: 0 -6px 24px #000000b3;
+      }
+      aside.empty-detail {
+        display: none;
+      }
+    }
+
+    /* Hồ sơ & Tài nguyên + Viền Avatar theo Cấp người chơi */
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+      text-align: left;
+    }
+    .avt {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid #b45309; /* Mặc định cấp 1-9: Đồng */
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      background: #1b1546;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px #b4530966;
+    }
+    /* Cấp 10+: Bạc */
+    .avt.rank-silver {
+      border-color: #cbd5e1;
+      box-shadow: 0 0 12px #cbd5e188;
+    }
+    /* Cấp 40+: Bạch kim (ánh trắng-xanh lạnh sang trọng) */
+    .avt.rank-plat {
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        linear-gradient(135deg, #f1f5f9, #93c5fd, #e2e8f0, #60a5fa) border-box;
+      box-shadow: 0 0 14px #93c5fd99, 0 0 6px #ffffff55;
+    }
+    /* Cấp 100+: Vàng */
+    .avt.rank-gold {
+      border-color: #ffd36b;
+      box-shadow: 0 0 16px #ffd36b99;
+    }
+    /* Cấp 200+: Kim cương */
+    .avt.rank-diamond {
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px #7dd3fcbb;
+    }
+    /* Cấp 300+: Lục bảo */
+    .avt.rank-emerald {
+      border-color: #34d399;
+      box-shadow: 0 0 18px #10b981bb;
+    }
+    /* Cấp 500+: Ngọc đỏ */
+    .avt.rank-ruby {
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        linear-gradient(135deg, #fecaca, #ef4444, #991b1b, #f87171) border-box;
+      box-shadow: 0 0 18px #ef4444bb, 0 0 8px #fca5a566;
+    }
+    /* Cấp 700+: Thạch anh tím */
+    .avt.rank-amethyst {
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        linear-gradient(135deg, #f3e8ff, #a855f7, #6b21a8, #d8b4fe) border-box;
+      box-shadow: 0 0 20px #a855f7cc, 0 0 10px #e9d5ff66;
+    }
+    /* Cấp 1500: Cầu vồng động + hào quang riêng */
+    .avt.rank-rainbow {
+      position: relative;
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) border-box;
+      animation: holo-spin 2.8s linear infinite, rainbow-halo 2.6s ease-in-out infinite;
+    }
+    .avt.rank-rainbow::before {
+      content: "";
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+      background: conic-gradient(from var(--holo-angle), #ff4d4d88, #ffb84d77, #4dff8877, #4dd2ff88, #b84dff88, #ff4da688, #ff4d4d88);
+      filter: blur(11px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    @keyframes rainbow-halo {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(255, 224, 102, 0.72), 0 0 28px rgba(168, 85, 247, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(77, 210, 255, 0.88), 0 0 40px rgba(255, 77, 166, 0.65);
+      }
+    }
+    .file-label {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #d6cff7;
+    }
+    .file-label input[type="file"] {
+      display: block;
+      margin-top: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      max-width: 240px;
+    }
+    .res-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .res-tag {
+      background: #0006;
+      border: 1px solid #ffffff25;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .rank-badge-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .rank-badge-lg {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 12px #00000088);
+    }
+    .rank-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .rank-badges-right.empty-badge-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      border-radius: 18px;
+      border: 1.5px dashed #ffffff2e;
+      background: #0004;
+      color: #bdb4ee99;
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .rank-slot {
+      width: 86px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      background: #0006;
+      border: 1px solid #ffffff22;
+      text-align: center;
+      font-size: 11px;
+    }
+    .rank-slot.on {
+      border-color: #ffd36b;
+      background: #ffd36b18;
+    }
+    .rank-slot.locked {
+      opacity: 0.4;
+      filter: grayscale(0.8);
+    }
+    .rank-slot img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 4px;
+    }
+
+
+    /* Hiệu ứng nháy sáng theo độ hiếm cao nhất khi quay */
+    @keyframes pull-flash {
+      0% { opacity: 0; }
+      25% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      animation: pull-flash 0.65s ease-out forwards;
+    }
+    .flash-overlay.SR { background: radial-gradient(circle, #e9d5ffaa, #9333ea55 55%, transparent 80%); }
+    .flash-overlay.SSR { background: radial-gradient(circle, #fff3b0cc, #f59e0b66 55%, transparent 80%); }
+    .flash-overlay.SSR\+ { background: radial-gradient(circle, #fecacadd, #dc262688 55%, transparent 80%); }
+
+    /* Lịch sử quay & Thống kê */
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #0005;
+      font-size: 13px;
+      border-left: 4px solid #64748b;
+    }
+    .hist-row.R { border-left-color: #6fb7ff; }
+    .hist-row.SR { border-left-color: #c58bff; }
+    .hist-row.SSR { border-left-color: #ffd36b; }
+    .hist-row.SSR\+ { border-left-color: #ff4d4d; }
+
+    /* Tầng mỏ & Công cụ đào */
+    .mine-tiers {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 12px 0 18px;
+    }
+    .tier-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: 12px;
+      background: #0006;
+      color: #d6cff7;
+      border: 1px solid #ffffff28;
+      box-shadow: none;
+    }
+    .tier-btn.on {
+      background: linear-gradient(#ffe39a, #ffb938);
+      color: #2a1d52;
+      border-color: #ffd36b;
+    }
+    .tier-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .mute-btn {
+      padding: 6px 12px;
+      font-size: 13px;
+      background: #0007;
+      color: #f5f1ff;
+      border: 1px solid #ffffff30;
+      box-shadow: none;
+    }
+
+
+    /* Khung kết quả roll tách biệt khỏi luồng banner */
+    .reveal-stage {
+      position: relative;
+      background: linear-gradient(180deg, #251d5e, #140f38);
+      border: 1px solid #ffd36b66;
+      border-radius: 22px;
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px #00000099;
+    }
+    .reveal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .reveal-head h3 {
+      margin: 0;
+      color: #ffd36b;
+      font-size: 17px;
+    }
+    .reveal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ghost-btn {
+      padding: 6px 14px;
+      font-size: 13px;
+      background: #0007;
+      color: #f5f1ff;
+      border: 1px solid #ffffff30;
+      box-shadow: none;
+    }
+    .banner-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .banner-tab {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: #0006;
+      color: #d6cff7;
+      border: 1px solid #ffffff26;
+      box-shadow: none;
+    }
+    .banner-tab.on {
+      background: #ffd36b26;
+      color: #ffd36b;
+      border-color: #ffd36b;
+    }
+    .grid.reveal {
+      grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+      margin-bottom: 0;
+    }
+    .reveal-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #ffffff10;
+      border: 1px solid #ffd36b55;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .reveal-mini-cards {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .reveal-mini-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0007;
+      border: 1px solid #ffffff28;
+    }
+
+
+    /* Khung Huy hiệu cấp độ 2 cột: Trái = Rank hiện tại, Phải = Lưới Badge */
+    .rank-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 680px) {
+      .rank-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rank-card-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: 18px;
+      background: #0006;
+      border: 2px solid var(--rk-c, #b45309);
+      box-shadow: 0 0 18px var(--rk-glow, #b4530944), inset 0 0 24px #ffffff0a;
+      position: relative;
+      overflow: hidden;
+    }
+    .rank-emblem {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      margin-bottom: 10px;
+      background: radial-gradient(circle at 30% 25%, #ffffff30, #0d0a24 72%);
+      border: 3px solid var(--rk-c, #b45309);
+      box-shadow: 0 0 16px var(--rk-glow, #b4530966);
+    }
+    .rank-card-left.rank-master {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(#120d2e, #120d2e) padding-box,
+        conic-gradient(from var(--holo-angle), #dc2626, #f59e0b, #ffd36b, #f59e0b, #dc2626) border-box;
+      animation: holo-spin 3.5s linear infinite, master-halo 2.4s ease-in-out infinite;
+    }
+    .rank-card-left.rank-challenger {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(#120d2e, #120d2e) padding-box,
+        conic-gradient(from var(--holo-angle), #ef4444, #ec4899, #a855f7, #ec4899, #ef4444) border-box;
+      animation: holo-spin 3.1s linear infinite, challenger-halo 2.5s ease-in-out infinite;
+    }
+    .rank-card-left.rank-rainbow {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(#120d2e, #120d2e) padding-box,
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) border-box;
+      animation: holo-spin 2.8s linear infinite, rainbow-halo 2.6s ease-in-out infinite;
+    }
+    .rank-card-left h4 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--rk-c, #ffd36b);
+    }
+    .rank-sub {
+      font-size: 13px;
+      color: #d6cff7;
+      margin-bottom: 12px;
+    }
+    .rank-prog {
+      width: 100%;
+      height: 8px;
+      background: #0009;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .rank-prog i {
+      display: block;
+      height: 100%;
+      background: var(--rk-c, #ffd36b);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .rank-badges-right {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+    .rank-slot {
+      width: auto;
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: #0006;
+      border: 1.5px solid #ffffff20;
+      text-align: center;
+      font-size: 12px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .rank-slot .rk-icon {
+      font-size: 26px;
+      line-height: 1;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .rank-slot.unlocked {
+      border-color: var(--rk-c, #ffffff55);
+      box-shadow: inset 0 0 12px var(--rk-glow, #ffffff10);
+    }
+    .rank-slot.on {
+      border-width: 2px;
+      border-color: var(--rk-c, #ffd36b);
+      background: #ffffff14;
+      box-shadow: 0 0 14px var(--rk-glow, #ffd36b66);
+      transform: translateY(-2px);
+    }
+    .rank-slot.locked {
+      opacity: 0.38;
+      filter: grayscale(0.85);
+    }
+
+    /* Banner gọn hơn để vừa Banner + Kết quả roll trên 1 màn hình */
+    .banner {
+      padding: 18px 18px;
+      margin-bottom: 14px;
+    }
+    .banner h2 {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    .banner p {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .profile-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      background: #ffffff18;
+      color: #ffd36b;
+      border: 1px solid #ffffff30;
+      box-shadow: none;
+    }
+    .settings-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #ffffff22;
+      display: grid;
+      gap: 12px;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .settings-label {
+      font-size: 13px;
+      color: #d6cff7;
+    }
+    .rar-badge.UR {
+      background: linear-gradient(135deg, #fecaca, #dc2626 55%, #450a0a);
+      color: #fff;
+      border: 1px solid #fca5a5;
+    }
+    .SSR\+ {
+      --c: #ec4899;
+      background-image: linear-gradient(165deg, #4c1d95 0%, #9d174d 65%, #be185d 100%);
+      box-shadow: 0 0 18px #db277799;
+    }
+    .rar-badge.SSR\+ {
+      background: linear-gradient(135deg, #f472b6, #9d174d);
+      color: #fff;
+    }
+    .hist-row.UR { border-left-color: #ef4444; }
+    .flash-overlay.UR { background: radial-gradient(circle, #fecacaee, #dc262699 55%, transparent 80%); }
+    .banner.exc {
+      background: linear-gradient(140deg, #450a0a, #991b1b 55%, #4c1d95);
+      border-color: #f8717188;
+    }
+    .banner-showcase {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 10px 0 14px;
+    }
+    .showcase-card {
+      width: 78px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #ffffff44;
+      background: #0d0a24cc;
+      text-align: center;
+      font-size: 10px;
+    }
+    .showcase-card.ur { border-color: #ef4444; box-shadow: 0 0 12px #ef4444aa; }
+    .showcase-card.ssrp { border-color: #ec4899; box-shadow: 0 0 10px #ec489988; }
+    .showcase-card.ssr { border-color: #ffd36b; }
+    .showcase-card img {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      display: block;
+    }
+    .showcase-card span {
+      display: block;
+      padding: 3px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0007;
+      border: 1px solid #ffffff28;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    
+    /* Bảng Admin Tools */
+    
+  
+    /* v3.3 Spec: UR vàng-đỏ kim, SSR+ giữ đỏ, pity góc banner, lịch sử tách theo banner (max 300) */
+    .UR {
+      --c: #f59e0b;
+      --bg-fill: linear-gradient(155deg, #4c0519 0%, #881337 48%, #92400e 100%);
+      background-color: #3b0712;
+      background-image: linear-gradient(155deg, #4c0519 0%, #881337 48%, #92400e 100%);
+      box-shadow: 0 0 22px #f59e0bcc, 0 0 36px #dc262688, inset 0 0 14px #fde68a66;
+    }
+    .rar-badge.UR {
+      background: linear-gradient(135deg, #fde68a, #f59e0b 45%, #b91c1c 100%);
+      color: #2a060c;
+      font-weight: 800;
+    }
+    .hist-row.UR { border-left-color: #f59e0b; }
+    .flash-overlay.UR {
+      background: radial-gradient(circle, #fde68acc, #f59e0b88 45%, #991b1b66 75%, transparent 90%);
+    }
+    .banner { position: relative; }
+    .banner.exc {
+      background: linear-gradient(155deg, #4c0519, #881337 48%, #78350f 100%);
+      border-color: #fbbf24aa;
+      box-shadow: 0 0 28px #f59e0b44;
+    }
+    .banner-pity-corner {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      max-width: 250px;
+    }
+    .pity-corner-pill {
+      background: rgba(10, 14, 30, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff3d6;
+      white-space: nowrap;
+    }
+    .pity-corner-pill.ur { border-color: #fbbf24; color: #fde68a; }
+    .pity-corner-pill.ssrplus { border-color: #fb7185; color: #fecdd3; }
+    .featured-strip {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+    .feat-card {
+      width: 96px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #ffffff55;
+      background: #0d0a24cc;
+      font-size: 11px;
+    }
+    .feat-card.SSR\+ { border-color: #ff4d4d; box-shadow: 0 0 12px #dc262688; }
+    .feat-card.UR { border-color: #fbbf24; box-shadow: 0 0 16px #f59e0bcc; }
+    .feat-card img { width: 100%; height: 106px; object-fit: cover; display: block; }
+    .feat-card span { display: block; padding: 4px; background: #0d0a24e6; font-weight: 700; }
+    .banner-hist-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .banner-hist-tab {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: inherit;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .banner-hist-tab.active {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      .banner-pity-corner { position: static; align-items: center; max-width: none; margin-bottom: 8px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    }
+    .card.SSR\+.f5 {
+      background-image:
+        linear-gradient(165deg, #4c1d95 0%, #9d174d 65%, #be185d 100%),
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) !important;
+    }
+    .card.UR.f5 {
+      background-image:
+        linear-gradient(155deg, #4c0519 0%, #881337 48%, #92400e 100%),
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) !important;
+    }
+    /* Khi chưa đủ 5 sao thì vẫn giữ viền/glow riêng: SSR+ đỏ, UR vàng-đỏ kim */
+    .card.UR:not(.f5) {
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 22px #f59e0bcc, 0 0 36px #dc262688, inset 0 0 14px #fde68a66;
+    }
+
+  
+    /* Fix v5: Giữ nguyên nền gradient gốc của SSR+ và UR ở MỌI mốc sao (0★..5★) */
+    .card.SSR\+ {
+      --c: #ec4899;
+      --bg-fill: linear-gradient(165deg, #4c1d95 0%, #9d174d 65%, #be185d 100%);
+    }
+    .card.UR {
+      --c: #f59e0b;
+      --bg-fill: linear-gradient(155deg, #4c0519 0%, #881337 48%, #92400e 100%);
+    }
+    .card.SSR\+.f1, .card.UR.f1 {
+      border: 5px solid transparent;
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      background-image:
+        var(--bg-fill),
+        linear-gradient(135deg, #f8fafc 0%, #94a3b8 45%, #e2e8f0 75%, #64748b 100%);
+      outline: 2px solid #cbd5e199;
+      outline-offset: 1px;
+    }
+    .card.SSR\+.f2, .card.UR.f2 {
+      border: 5.5px solid transparent;
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      background-image:
+        var(--bg-fill),
+        linear-gradient(135deg, #fffbeb 0%, #f59e0b 35%, #fef08a 65%, #b45309 100%);
+      box-shadow: 0 0 14px #fbbf2499, inset 0 0 10px #fde04755;
+    }
+    .card.SSR\+.f3, .card.UR.f3 {
+      border: 5.5px solid transparent;
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      background-image:
+        var(--bg-fill),
+        linear-gradient(135deg, #e0f2fe 0%, #38bdf8 30%, #ffffff 50%, #0284c7 75%, #bae6fd 100%);
+      box-shadow: 0 0 16px #ffffffdd, 0 0 28px #ffffff88, inset 0 0 14px #bae6fd88;
+    }
+    .card.SSR\+.f4, .card.UR.f4 {
+      border: 5.5px solid transparent;
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      background-image:
+        var(--bg-fill),
+        linear-gradient(135deg, #fecaca 0%, #ef4444 30%, #fff1f2 50%, #b91c1c 75%, #f87171 100%);
+      box-shadow: 0 0 18px #ff2a2add, 0 0 32px #dc262699, inset 0 0 14px #fca5a577;
+    }
+    .card.SSR\+.f5, .card.UR.f5,
+    .reveal .card.SSR\+.f5, .reveal .card.UR.f5 {
+      border: 6px solid transparent;
+      background-origin: padding-box, padding-box, border-box;
+      background-clip: padding-box, padding-box, border-box;
+      background-image:
+        linear-gradient(135deg, #ff4d4d38, #ffb84d38, #ffff4d30, #4dff8838, #4dd2ff38, #b84dff38, #ff4da638),
+        var(--bg-fill),
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d);
+      background-size: 260% 260%, 100% 100%, 100% 100%;
+      animation: holo-spin 2.8s linear infinite, rainbow-glow 2.8s linear infinite, prism-flow 4.5s ease infinite;
+    }
+    .reveal .card.SSR\+.f5, .reveal .card.UR.f5 {
+      animation: flip .45s both, holo-spin 2.8s linear infinite, rainbow-glow 2.8s linear infinite, prism-flow 4.5s ease infinite;
+    }
+
+  
+    /* Fix v6: Viền cầu vồng 5★ (f5) rõ nét cho SSR+ và UR giống hệt R/SR/SSR */
+    .card.SSR\+.f5,
+    .card.UR.f5,
+    .reveal .card.SSR\+.f5,
+    .reveal .card.UR.f5 {
+      border: 6px solid transparent !important;
+      background-origin: padding-box, border-box !important;
+      background-clip: padding-box, border-box !important;
+      background-size: 100% 100%, 100% 100% !important;
+      animation: holo-spin 2.8s linear infinite, rainbow-glow 2.8s linear infinite !important;
+    }
+    .card.SSR\+.f5,
+    .reveal .card.SSR\+.f5 {
+      background-image:
+        linear-gradient(165deg, #4c1d95 0%, #9d174d 65%, #be185d 100%),
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) !important;
+    }
+    .card.UR.f5,
+    .reveal .card.UR.f5 {
+      background-image:
+        linear-gradient(155deg, #4c0519 0%, #881337 48%, #92400e 100%),
+        conic-gradient(from var(--holo-angle), #ff4d4d, #ffb84d, #ffff4d, #4dff88, #4dd2ff, #b84dff, #ff4da6, #ff4d4d) !important;
+    }
+    .reveal .card.SSR\+.f5,
+    .reveal .card.UR.f5 {
+      animation: flip .45s both, holo-spin 2.8s linear infinite, rainbow-glow 2.8s linear infinite !important;
+    }
+
+  
+    /* Fix v8: Giới hạn kích thước thẻ khi quay 1 lần (1 vật phẩm) để không bị phình to */
+    .grid.reveal:has(> .card:only-child),
+    .reveal.single-pull {
+      display: grid;
+      grid-template-columns: minmax(140px, 230px) !important;
+      justify-content: center;
+    }
+    .grid.reveal:has(> .card:only-child) > .card,
+    .reveal.single-pull > .card {
+      width: 100%;
+      max-width: 230px;
+      aspect-ratio: 2/3;
+    }
+    @media (max-width: 600px) {
+      .grid.reveal:has(> .card:only-child),
+      .reveal.single-pull {
+        grid-template-columns: minmax(120px, 190px) !important;
+      }
+      .grid.reveal:has(> .card:only-child) > .card,
+      .reveal.single-pull > .card {
+        max-width: 190px;
+      }
+    }
+
+  
+    /* === v9: Nền theo tab + đốm sáng trôi chậm (không nháy) + vignette + khung mảnh + tùy chỉnh ảnh nền === */
+    :root {
+      --bg-tab-glow-1: rgba(99, 102, 241, 0.16);
+      --bg-tab-glow-2: rgba(56, 189, 248, 0.12);
+      --bg-tab-base-1: #0b081d;
+      --bg-tab-base-2: #130d2e;
+      --bg-tab-base-3: #090616;
+      --custom-bg-image: none;
+      --custom-bg-dim: 0.72;
+    }
+
+    body[data-view="Hồ sơ"] {
+      --bg-tab-glow-1: rgba(245, 158, 11, 0.18);
+      --bg-tab-glow-2: rgba(225, 29, 72, 0.16);
+      --bg-tab-base-1: #110815;
+      --bg-tab-base-2: #1a0c20;
+      --bg-tab-base-3: #09050d;
+    }
+    body[data-view="Quay"][data-banner-kind="limited"] {
+      --bg-tab-glow-1: rgba(56, 189, 248, 0.18);
+      --bg-tab-glow-2: rgba(168, 85, 247, 0.16);
+    }
+    body[data-view="Quay"][data-banner-kind="exclusive"] {
+      --bg-tab-glow-1: rgba(245, 158, 11, 0.20);
+      --bg-tab-glow-2: rgba(220, 38, 38, 0.18);
+    }
+    body[data-view="Túi đồ"],
+    body[data-view="Danh sách"] {
+      --bg-tab-glow-1: rgba(100, 116, 139, 0.10);
+      --bg-tab-glow-2: rgba(71, 85, 105, 0.08);
+      --bg-tab-base-1: #0a0914;
+      --bg-tab-base-2: #100e20;
+      --bg-tab-base-3: #07060f;
+    }
+
+    body {
+      position: relative;
+      background:
+        radial-gradient(920px 540px at 18% -6%, var(--bg-tab-glow-1), transparent 60%),
+        radial-gradient(820px 500px at 88% 10%, var(--bg-tab-glow-2), transparent 58%),
+        linear-gradient(180deg, var(--bg-tab-base-1) 0%, var(--bg-tab-base-2) 55%, var(--bg-tab-base-3) 100%) !important;
+      transition: background 0.35s ease;
+    }
+
+    /* Lớp ảnh nền tùy chọn (chỉnh trong Cài đặt) */
+    #bg-custom-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--custom-bg-image);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    #bg-custom-layer.has-bg {
+      opacity: 1;
+    }
+    #bg-custom-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 6, 20, var(--custom-bg-dim));
+    }
+
+    /* Lớp vân lưới nhẹ + Vignette 4 góc + 2 đường viền mảnh kiểu HUD */
+    #bg-fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at 50% 38%, #000 32%, transparent 88%);
+      opacity: 0.32;
+    }
+    #bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 48%, rgba(4, 3, 12, 0.68) 100%);
+    }
+    #bg-vignette::before,
+    #bg-vignette::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 25%, rgba(245, 158, 11, 0.28) 50%, rgba(255, 255, 255, 0.16) 75%, transparent 100%);
+      pointer-events: none;
+    }
+    #bg-vignette::before { top: 0; }
+    #bg-vignette::after { bottom: 0; }
+
+    /* Đốm sáng trôi chậm (KHÔNG nháy opacity) */
+    #bg-orbs {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 245, 220, 0.9) 0%, rgba(255, 215, 130, 0.25) 45%, transparent 75%);
+      will-change: transform;
+      animation: bg-orb-drift linear infinite;
+    }
+    body[data-bg-orbs="off"] #bg-orbs {
+      display: none;
+    }
+    @keyframes bg-orb-drift {
+      0% { transform: translate3d(0, 108vh, 0); }
+      100% { transform: translate3d(28px, -12vh, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-orb {
+        animation: none;
+        transform: translate3d(0, 40vh, 0);
+      }
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Kính mờ nhẹ cho panel Hồ sơ / Cài đặt (KHÔNG đụng .card f1..f5) */
+    body[data-view="Hồ sơ"] .panel,
+    body[data-view="Cài đặt"] .panel {
+      background: rgba(18, 13, 40, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Khối chỉnh nền trong Cài đặt */
+    .bg-settings-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(15, 11, 34, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bg-settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .bg-settings-row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 6, 22, 0.85);
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .bg-settings-row input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: #f59e0b;
+    }
+
+  
+    /* === v10: Nút upload từ kho ảnh/file rõ ràng + hiệu ứng sáng lên khi di chuột (hover glow) === */
+    .bg-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(225, 29, 72, 0.14));
+      color: #fde68a;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, filter 0.2s ease;
+    }
+    .bg-upload-btn:hover {
+      border-color: rgba(251, 191, 36, 0.9);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.30), rgba(225, 29, 72, 0.22));
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    /* Hiệu ứng sáng lên khi di chuột tới các mục điều hướng, nút bấm, khung cài đặt, panel */
+    .btn,
+    button,
+    nav button,
+    .nav button,
+    .tab,
+    .banner-hist-tab,
+    .banner-tab,
+    .bg-settings-row select,
+    .bg-settings-row input[type="text"],
+    .bg-settings-row label {
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled),
+    button:hover:not(:disabled),
+    .banner-hist-tab:hover,
+    .banner-tab:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .bg-settings-box:hover {
+      border-color: rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.10), 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .bg-settings-row input[type="text"]:hover,
+    .bg-settings-row input[type="text"]:focus,
+    .bg-settings-row select:hover,
+    .bg-settings-row select:focus {
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+      outline: none;
+    }
+
+    .panel:hover,
+    body[data-view="Hồ sơ"] .panel:hover,
+    body[data-view="Cài đặt"] .panel:hover {
+      border-color: rgba(251, 191, 36, 0.28);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.08), 0 12px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    #bg-file-status {
+      font-size: 12px;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
+
+  
+    /* === v12: Đảm bảo ảnh nền tùy chọn hiển thị rõ trên mọi nền CSS/panel === */
+    #bg-custom-layer {
+      z-index: 0 !important;
+      background-color: transparent;
+      background-position: center center !important;
+      background-size: cover !important;
+      background-repeat: no-repeat !important;
+    }
+    #bg-custom-layer.has-bg {
+      opacity: 1 !important;
+    }
+    body.has-custom-bg {
+      background: #080614 !important;
+    }
+    body.has-custom-bg #bg-fx-layer {
+      z-index: 1 !important;
+      opacity: 0.16 !important;
+    }
+    body.has-custom-bg #bg-orbs {
+      z-index: 1 !important;
+    }
+    body.has-custom-bg #bg-vignette {
+      z-index: 1 !important;
+    }
+    body.has-custom-bg #app {
+      position: relative;
+      z-index: 2 !important;
+    }
+    body.has-custom-bg .panel,
+    body.has-custom-bg .bg-settings-box {
+      background: rgba(14, 10, 32, 0.68) !important;
+    }
+
+  
+    /* === v16: Bộ lọc/tìm kiếm/sắp xếp Danh sách + Rank tiers 1..1200+ === */
+    .dex-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(16, 12, 38, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .dex-toolbar input[type="search"],
+    .dex-toolbar select {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 6, 22, 0.9);
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .dex-toolbar input[type="search"] {
+      flex: 1;
+      min-width: 170px;
+    }
+    .dex-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #cbd5e1;
+      padding-top: 2px;
+    }
+    .avt.rank-master {
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        linear-gradient(135deg, #f59e0b, #ef4444, #a855f7, #38bdf8) border-box;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
+    }
+    /* Cấp 900: Hoàng kim (đỏ - cam - vàng) + hào quang riêng */
+    .avt.rank-master {
+      position: relative;
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        conic-gradient(from var(--holo-angle), #dc2626, #f59e0b, #ffd36b, #f59e0b, #dc2626) border-box;
+      animation: holo-spin 3.5s linear infinite, master-halo 2.4s ease-in-out infinite;
+    }
+    .avt.rank-master::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(from var(--holo-angle), #dc262688, #f59e0b66, #ffd36b99, #f59e0b66, #dc262688);
+      filter: blur(10px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    @keyframes master-halo {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(255, 211, 107, 0.7), 0 0 24px rgba(220, 38, 38, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(255, 232, 133, 0.95), 0 0 36px rgba(220, 38, 38, 0.7);
+      }
+    }
+    /* Cấp 1200: Đỏ + tím neon + hào quang riêng */
+    .avt.rank-challenger {
+      position: relative;
+      border: 4px solid transparent;
+      background:
+        linear-gradient(#1b1546, #1b1546) padding-box,
+        conic-gradient(from var(--holo-angle), #ef4444, #ec4899, #a855f7, #ec4899, #ef4444) border-box;
+      animation: holo-spin 3.1s linear infinite, challenger-halo 2.5s ease-in-out infinite;
+    }
+    .avt.rank-challenger::before {
+      content: "";
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+      background: conic-gradient(from var(--holo-angle), #ef444488, #ec489977, #a855f799, #ec489977, #ef444488);
+      filter: blur(11px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    @keyframes challenger-halo {
+      0%, 100% {
+        box-shadow: 0 0 13px rgba(239, 68, 68, 0.72), 0 0 26px rgba(168, 85, 247, 0.48);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(236, 72, 153, 0.92), 0 0 38px rgba(168, 85, 247, 0.72);
+      }
+    }
+
+  
+    /* === v23: Tab Skin trong khung chi tiết aside (Túi đồ / Danh sách) === */
+    .aside-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(9, 6, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .aside-tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .aside-tab-btn.active {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+    }
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .skin-tile {
+      position: relative;
+      border-radius: 12px;
+      padding: 6px;
+      background: rgba(16, 12, 38, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .skin-tile:hover { transform: translateY(-2px); }
+    .skin-tile.active {
+      border-color: #ffd36b;
+      box-shadow: 0 0 12px rgba(255, 211, 107, 0.45);
+    }
+    .skin-tile.locked {
+      opacity: 0.78;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .skin-tile.locked img {
+      filter: grayscale(1) brightness(0.42);
+    }
+    .skin-tile img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #0d0920;
+    }
+    .skin-tile-name {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .skin-tile-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffd36b;
+      border: 1px solid rgba(255, 211, 107, 0.5);
+    }
+    .skin-tile.locked .skin-tile-badge {
+      color: #cbd5e1;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+  
+    /* === v27: Cửa hàng 3 tab + Trang phục + Modal xác nhận ngang === */
+    .shop-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .shop-tab-btn {
+      padding: 9px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(16,12,38,0.78); color: #cbd5e1; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .shop-tab-btn:hover { filter: brightness(1.22); box-shadow: 0 0 14px rgba(139,92,246,0.45); }
+    .shop-tab-btn.active {
+      background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff;
+      border-color: rgba(255,255,255,0.35); box-shadow: 0 0 18px rgba(168,85,247,0.55);
+    }
+    .outfit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+    .outfit-card {
+      position: relative; border-radius: 14px; padding: 8px;
+      background: rgba(16,12,38,0.88); border: 1px solid rgba(255,255,255,0.16);
+      cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .outfit-card:hover:not(.owned) {
+      transform: translateY(-3px); border-color: rgba(255,211,107,0.75);
+      box-shadow: 0 0 18px rgba(255,211,107,0.28);
+    }
+    .outfit-card.owned { cursor: default; border-style: dashed; border-color: rgba(148,163,184,0.4); }
+    .outfit-card.owned .outfit-art-wrap { filter: grayscale(1) brightness(0.42); }
+    .outfit-art-wrap { position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: #0b071c; }
+    .outfit-art-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .outfit-owned-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.45); color: #e2e8f0; font-weight: 800; font-size: 14px;
+      letter-spacing: 0.04em; pointer-events: none;
+    }
+    .outfit-meta { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+    .outfit-char { font-size: 11px; color: #94a3b8; }
+    .outfit-name { font-size: 14px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .outfit-price-row { display: flex; align-items: baseline; gap: 7px; margin-top: 2px; flex-wrap: wrap; }
+    .outfit-price { font-size: 13px; font-weight: 700; color: #ffd36b; }
+    .outfit-price-orig { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
+    .outfit-modal-backdrop {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(5,3,15,0.78);
+      backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .outfit-modal-bar {
+      width: min(920px, 96vw);
+      background: linear-gradient(135deg, rgba(25,19,58,0.96), rgba(15,11,36,0.98));
+      border: 1.5px solid rgba(255,211,107,0.55); border-radius: 18px; padding: 18px 22px;
+      display: flex; align-items: center; gap: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.75), 0 0 32px rgba(168,85,247,0.25); flex-wrap: wrap;
+    }
+    .outfit-modal-thumb { width: 78px; height: 104px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
+    .outfit-modal-info { flex: 1; min-width: 220px; }
+    .outfit-modal-q { font-size: 18px; font-weight: 800; color: #fff; margin: 0 0 4px; }
+    .outfit-modal-sub { font-size: 14px; color: #cbd5e1; margin: 0; }
+    .outfit-modal-actions { display: flex; gap: 10px; align-items: center; }
+    .outfit-btn-cancel {
+      padding: 10px 20px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(51,65,85,0.75); color: #e2e8f0; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .outfit-btn-cancel:hover { filter: brightness(1.28); box-shadow: 0 0 14px rgba(148,163,184,0.55); }
+    .outfit-btn-confirm {
+      padding: 10px 24px; border-radius: 11px; border: 1px solid rgba(255,243,176,0.85);
+      background: linear-gradient(135deg, #f59e0b, #ffd36b); color: #1a102b; font-size: 14px;
+      font-weight: 800; cursor: pointer; box-shadow: 0 0 16px rgba(255,211,107,0.45);
+      transition: all 0.15s ease;
+    }
+    .outfit-btn-confirm:hover { filter: brightness(1.22); box-shadow: 0 0 24px rgba(255,224,102,0.85); }
+
+  
+    /* === v28: Lưới Yêu thích to hơn trong Hồ sơ (14 slot) === */
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .fav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .fav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .fav-grid .card {
+      padding: 6px;
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .fav-grid .card img {
+      aspect-ratio: 3 / 4;
+      height: auto;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 9px;
+    }
+
+  
+    .chest-reward-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(139, 92, 246, 0.14));
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .chest-reward-thumb {
+      width: 58px;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+    .chest-reward-meta { flex: 1; min-width: 0; }
+    .chest-reward-title { font-weight: 700; color: #fde047; font-size: 14px; }
+    .chest-reward-sub { color: #e2e8f0; font-size: 13px; margin-top: 2px; }
+
+    /* === v29/v31: Sắp xếp lại tab Vật phẩm trong Cửa hàng === */
+    .shop-item-box { display: flex; flex-direction: column; gap: 12px; }
+    .shop-item-card {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px;
+      background: rgba(16, 12, 38, 0.78); border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .shop-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 210px; }
+    .shop-item-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .shop-item-desc { font-size: 12.5px; color: #cbd5e1; }
+    .shop-item-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .shop-item-controls select {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #120d2e; color: #f8fafc; font-size: 13px; min-width: 170px;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // Dữ liệu game được tải động từ data.json để dễ cập nhật nhân vật & event mới trên GitHub Pages
+    let CFG = {
+      price: 100, tap: 5, daily: 1600, pitySr: 100, pitySsr: 150,
+      rates: { "SSR+": 0.05, SSR: 0.4, SR: 2.5, R: 7 },
+      partDropMin: 2, partDropMax: 6, shopMinutes: 30,
+      potion: { price: 5000, luck: 50, minutes: 10 },
+      boxSPrice: 50000, boxSRPrice: 150000
+    };
+    let RES = [["Đồng", 2]];
+    let EVENTS = [];
+    let CHARS = [];
+    let BANNERS = [{ name: "Banner thường", desc: "Đang tải dữ liệu...", from: "", to: "", up: [] }];
+    let BUILD_VER = "";
+
+    const openB = b => (!b.from || Date.now() >= new Date(b.from)) && (!b.to || Date.now() <= new Date(b.to));
+    const $ = id => document.getElementById(id);
+
+    // Biến trạng thái phiên chơi hiện tại
+    const ADMIN_HASH = "9ae6a73ab9effb8f26998120906d2fc4be644483d5d6c2ccbb4b6df70e2ee623";
+    let user = "", S, view = "Quay", last = [], sel = "", msg = "", admSession = false, avtCache = "";
+    const isAdmin = () => admSession;
+    let pickSCharId = "";
+    let pickSRCharId = "";
+    let pickSPCharId = "";
+    let showHistory = false, flashRar = "", activeBanner = 0, revealMode = "stage";
+
+    // Âm thanh Web Audio đơn giản theo độ hiếm (không cần file mp3)
+    function playChime(rarity) {
+      if (!S || S.sfx === false) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = rarity === "SSR+" ? [523, 659, 784, 1047, 1319]
+          : rarity === "SSR" ? [523, 659, 784, 1047]
+          : rarity === "SR" ? [440, 554, 659]
+          : rarity === "R" ? [392, 523]
+          : [280];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = (rarity === "SSR" || rarity === "SSR+") ? "triangle" : "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.08);
+          osc.stop(ctx.currentTime + idx * 0.08 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSfx() {
+      S.sfx = S.sfx === false ? true : false;
+      draw();
+    }
+
+    // Tự động dò đuôi ảnh theo thứ tự .png -> .webp -> .jpg
+    function nextImg(el, id, hideBox = false) {
+      const step = +(el.dataset.step || 0);
+      if (step === 0) {
+        el.dataset.step = 1;
+        el.src = `images/${id}.webp`;
+      } else if (step === 1) {
+        el.dataset.step = 2;
+        el.src = `images/${id}.jpg`;
+      } else {
+        if (hideBox && el.parentElement) el.parentElement.style.display = "none";
+        else el.remove();
+      }
+    }
+
+    // Mã hóa chuỗi sang SHA-256 để so khớp mật khẩu an toàn hơn plaintext
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Các tầng mỏ mở khóa theo cấp độ (càng sâu rớt quặng hiếm & nhiều tài nguyên hơn)
+    const MINE_TIERS = [
+      { id: 0, name: "Mỏ Nông", minLvl: 1, drops: 5, bonusProb: 0.40, partChance: 0.12 },
+      { id: 1, name: "Mỏ Sâu", minLvl: 10, drops: 6, bonusProb: 0.50, partChance: 0.18 },
+      { id: 2, name: "Mỏ Pha Lê", minLvl: 40, drops: 8, bonusProb: 0.60, partChance: 0.25 },
+      { id: 3, name: "Vực Hắc Diện", minLvl: 100, drops: 10, bonusProb: 0.68, partChance: 0.32 }
+    ];
+
+    // Tạo dữ liệu save mới cho người chơi
+    const fresh = () => ({
+      passHash: "", displayName: "", coins: 1600, pity: 0, pitySr: 0, pitySsr: 0, parts: 0,
+      own: {}, res: {}, xp: 0, level: 1, potion: 0, day: "", seen: {}, fav: [],
+      skins: {}, equipSkin: {},
+      shardLow: 0, shardHigh: 0,
+      bannerPity: {
+        standard: { sr: 0, ssr: 0 },
+        limited: { sr: 0, ssrUp: 0, ssrPlusPick: 0 },
+        exclusive: { ssrPlus: 0, urMilestone: 0 }
+      },
+      history: [], stats: { pulls: 0, sr: 0, ssr: 0, ssrPlus: 0, ur: 0, parts: 0 },
+      mineTier: 0, sfx: true
+    });
+
+    // Tách riêng lưu ảnh đại diện để tránh làm phình save chính
+    const loadAvt = u => {
+      try {
+        return localStorage.getItem("gacha_avt:" + u) || "";
+      } catch (e) {
+        return "";
+      }
+    };
+
+    const saveAvt = (u, dataUrl) => {
+      try {
+        localStorage.setItem("gacha_avt:" + u, dataUrl);
+        return true;
+      } catch (e) {
+        msg = "Bộ nhớ trình duyệt đã đầy, không thể lưu ảnh đại diện mới.";
+        return false;
+      }
+    };
+
+    const save = () => {
+      try {
+        const dataToSave = { ...S };
+        delete dataToSave.avt;
+        localStorage.setItem("gacha:" + user, JSON.stringify(dataToSave));
+        if (typeof saveDispName === "function" && user) {
+          saveDispName(user, typeof S.displayName === "string" ? S.displayName : "");
+        }
+      } catch (e) {
+        msg = "Cảnh báo: Bộ nhớ trình duyệt đầy, tiến trình có thể không được lưu.";
+      }
+    };
+
+    // Đăng nhập / đăng ký tài khoản
+    async function login() {
+      const u = $("name").value.trim();
+      const p = $("pass").value;
+      if (!u || !p) {
+        msg = "Vui lòng nhập đầy đủ tên và mật khẩu.";
+        return draw();
+      }
+      const credHash = await sha256(u + ":" + p);
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem("gacha:" + u));
+      } catch (e) {}
+      if (saved) {
+        const validOld = saved.pass && saved.pass === p;
+        const validHash = saved.passHash && saved.passHash === credHash;
+        if ((saved.pass || saved.passHash) && !validOld && !validHash) {
+          msg = "Sai mật khẩu hoặc tên này đã có người dùng.";
+          return draw();
+        }
+        avtCache = loadAvt(u) || saved.avt || "";
+        if (saved.avt && !loadAvt(u)) saveAvt(u, saved.avt);
+        const savedDisp = (typeof saved.displayName === "string" && saved.displayName.trim()) ? saved.displayName.trim().slice(0, 24) : "";
+        const backupDisp = loadDispName(u);
+        const finalDisp = savedDisp || backupDisp;
+        if (savedDisp && savedDisp !== backupDisp) saveDispName(u, savedDisp);
+        delete saved.pass;
+        delete saved.avt;
+        S = { ...fresh(), ...saved, displayName: finalDisp, passHash: credHash };
+      } else {
+        const backupDisp = (typeof loadDispName === "function") ? loadDispName(u) : "";
+        S = { ...fresh(), displayName: backupDisp, passHash: credHash };
+        avtCache = loadAvt(u);
+      }
+      admSession = (credHash === ADMIN_HASH);
+      user = u;
+      msg = admSession ? "Đã đăng nhập tài khoản Test Admin (a / a)." : "";
+      draw();
+    }
+
+    function logout() {
+      user = "";
+      admSession = false;
+      avtCache = "";
+      view = "Quay";
+      last = [];
+      sel = "";
+      msg = "";
+      draw();
+    }
+
+    // Tổng may mắn = (Cấp - 1) + thuốc may mắn nếu còn hiệu lực
+    const luck = () => S.level - 1 + (Date.now() < S.potion ? ((CFG && CFG.potion && CFG.potion.luck) || 50) : 0);
+    // EXP cần để lên cấp: tăng 15% mỗi cấp (nằm trong khoảng 10–25%)
+    const need = () => Math.round(100 * (1.18 ** (S.level - 1)));
+    const events = () => {
+      const d = new Date().toLocaleDateString("sv");
+      return EVENTS.filter(e => d >= e[1] && d <= e[2]);
+    };
+    const price = n => (RES.find(r => r[0] === n) || [n, (EVENTS.find(e => e[0] === n) || [])[3]])[1];
+
+    const RANK_TIERS = [
+      { min: 1, name: "Vô danh", title: "Vô danh", icon: "🛡️", color: "#94a3b8", glow: "#64748b66", file: "badges/silver_1.png", cls: "" },
+      { min: 20, name: "Thực tập giả", title: "Thực tập giả", icon: "🌱", color: "#cbd5e1", glow: "#cbd5e166", file: "badges/silver_2.png", cls: "rank-silver" },
+      { min: 50, name: "Thông thạo sư", title: "Thông thạo sư", icon: "📘", color: "#93c5fd", glow: "#60a5fa66", file: "badges/silver_4.png", cls: "rank-plat" },
+      { min: 100, name: "Chuyên gia", title: "Chuyên gia", icon: "👑", color: "#ffd36b", glow: "#f59e0b66", file: "badges/gold_2.png", cls: "rank-gold" },
+      { min: 200, name: "Cao thủ", title: "Cao thủ", icon: "💎", color: "#38bdf8", glow: "#38bdf877", file: "badges/gold_4.png", cls: "rank-diamond" },
+      { min: 300, name: "Võ tướng", title: "Võ tướng", icon: "❇️", color: "#34d399", glow: "#10b98177", file: "badges/gold_5.png", cls: "rank-emerald" },
+      { min: 500, name: "Đại võ tướng", title: "Đại võ tướng", icon: "🔥", color: "#f87171", glow: "#ef444488", file: "badges/amethyst_4.png", cls: "rank-ruby" },
+      { min: 700, name: "Thợ săn", title: "Thợ săn", icon: "🔮", color: "#c084fc", glow: "#a855f788", file: "badges/amethyst_6.png", cls: "rank-amethyst" },
+      { min: 900, name: "Chiến tướng", title: "Chiến tướng", icon: "⚔️", color: "#ffd36b", glow: "#dc2626aa", file: "badges/gold_6.png", cls: "rank-master" },
+      { min: 1200, name: "Thách đấu", title: "Thách đấu", icon: "🔥", color: "#ec4899", glow: "#a855f7bb", file: "badges/gold_6.png", cls: "rank-challenger" },
+      { min: 1500, name: "Vô song", title: "Vô song", icon: "🌈", color: "#fde047", glow: "#a855f7cc", file: "badges/gold_6.png", cls: "rank-rainbow" }
+    ];
+    function getRankInfo(lvl) {
+      let cur = RANK_TIERS[0];
+      for (const t of RANK_TIERS) if (lvl >= t.min) cur = t;
+      return cur;
+    }
+    function getLevelFrameClass(lvl) { return getRankInfo(lvl).cls; }
+    function getLevelFrameName(lvl) { return getRankInfo(lvl).name; }
+
+    // Cửa hàng thu mua xoay tua: 3 tài nguyên cơ bản + 3 xoay tua + vật phẩm sự kiện đang mở
+    function buying() {
+      const slot = Math.floor(Date.now() / 6e4 / CFG.shopMinutes), rest = RES.slice(3);
+      const pick = new Set();
+      for (let i = 1; pick.size < 3; i++) pick.add(rest[(slot * 7 + i * i * 3 + i) % rest.length][0]);
+      return [...RES.slice(0, 3).map(r => r[0]), ...pick, ...events().map(e => e[0])];
+    }
+
+    // Cộng nhân vật vào kho sở hữu & đánh dấu MỚI nếu lần đầu nhận
+    function give(c) {
+      S.seen[c.id] = !S.own[c.id];
+      const nextCount = (S.own[c.id] || 0) + 1;
+      S.own[c.id] = nextCount;
+      if (nextCount > 100) {
+        if (c.rarity === "SSR+" || c.rarity === "UR") {
+          const addHigh = c.rarity === "UR" ? 8 : 4;
+          S.shardHigh = (S.shardHigh || 0) + addHigh;
+          msg = (msg ? msg + " · " : "") + `Dư mốc 100 (${c.name}): +${addHigh} Mảnh Cao Cấp`;
+        } else {
+          const addLow = c.rarity === "SSR" ? 3 : 2;
+          S.shardLow = (S.shardLow || 0) + addLow;
+          msg = (msg ? msg + " · " : "") + `Dư mốc 100 (${c.name}): +${addLow} Mảnh S/SR`;
+        }
+      }
+    }
+
+    // Chọn ngẫu nhiên nhân vật đúng bậc độ hiếm (ưu tiên 50% rate-up nếu banner có)
+    function pickCharByRarity(rarity, banner) {
+      let pool = CHARS.filter(c => c.rarity === rarity);
+      if (!pool.length) pool = CHARS;
+      const up = pool.filter(c => banner && banner.up.includes(c.id));
+      if (up.length && Math.random() < 0.5) return up[Math.random() * up.length | 0];
+      return pool[Math.random() * pool.length | 0];
+    }
+
+    // Logic quay gacha theo loại banner (standard / limited / exclusive)
+    function ensureBannerPity() {
+      S.bannerPity = S.bannerPity || {};
+      S.bannerPity.standard = S.bannerPity.standard || { sr: 0, ssr: 0 };
+      S.bannerPity.limited = S.bannerPity.limited || { sr: 0, ssrUp: 0, ssrPlusPick: 0 };
+      S.bannerPity.exclusive = S.bannerPity.exclusive || { ssrPlus: 0, urMilestone: 0 };
+    }
+    function pickFromIds(ids, fallbackRarity) {
+      const list = (ids || []).map(id => CHARS.find(c => c.id === id)).filter(Boolean);
+      if (list.length) return list[Math.random() * list.length | 0];
+      return pickCharByRarity(fallbackRarity, null);
+    }
+    function pull(n, i) {
+      const b = BANNERS[i];
+      if (!b || !openB(b)) {
+        msg = "Banner đã đóng.";
+        return draw();
+      }
+      ensureBannerPity();
+      const bType = b.type || (i === 0 ? "standard" : "limited");
+      const cost1 = b.price1 || (bType === "exclusive" ? 15000 : bType === "limited" ? 5000 : 1000);
+      const totalCost = n === 10 ? (b.price10 || cost1 * 10) : cost1 * n;
+      if (S.coins < totalCost) return;
+      S.coins -= totalCost;
+      last = [];
+      msg = "";
+      let gainedParts = 0;
+      const mult = 1 + luck() / 100;
+
+      while (n--) {
+        S.stats = S.stats || { pulls: 0, sr: 0, ssr: 0, ssrPlus: 0, ur: 0, parts: 0 };
+        S.history = S.history || [];
+        S.stats.pulls++;
+
+        let chosen = null;
+        if (bType === "standard") {
+          const bp = S.bannerPity.standard;
+          bp.sr++; bp.ssr++;
+          const rSsr = (CFG.rates.SSR || 0.4) * mult;
+          const rSr = (CFG.rates.SR || 2.5) * mult;
+          const rR = (CFG.rates.R || 7) * mult;
+          let rarity = null;
+          if (bp.ssr >= (b.pity?.ssr || 150)) rarity = "SSR";
+          else if (bp.sr >= (b.pity?.sr || 100)) rarity = "SR";
+          else {
+            const x = Math.random() * 100;
+            if (x < rSsr) rarity = "SSR";
+            else if (x < rSsr + rSr) rarity = "SR";
+            else if (x < rSsr + rSr + rR) rarity = "R";
+          }
+          if (rarity) {
+            if (rarity === "SSR") { bp.ssr = 0; bp.sr = 0; S.stats.ssr++; }
+            else if (rarity === "SR") { bp.sr = 0; S.stats.sr++; }
+            chosen = pickCharByRarity(rarity, null);
+          }
+        } else if (bType === "limited") {
+          const bp = S.bannerPity.limited;
+          bp.sr++; bp.ssrUp++; bp.ssrPlusPick++;
+          const ssrUpIds = (b.ssrUp && b.ssrUp.length) ? b.ssrUp : (b.up || []);
+          const ssrPlusId = b.ssrPlusPick || "";
+          if (bp.ssrPlusPick >= (b.pity?.ssrPlusPick || 200) && ssrPlusId) {
+            bp.ssrPlusPick = 0; bp.ssrUp = 0; bp.sr = 0;
+            chosen = CHARS.find(c => c.id === ssrPlusId) || pickCharByRarity("SSR+", b);
+            S.stats.ssrPlus++;
+          } else if (bp.ssrUp >= (b.pity?.ssrUp || 100) && ssrUpIds.length) {
+            bp.ssrUp = 0; bp.sr = 0;
+            chosen = pickFromIds(ssrUpIds, "SSR");
+            S.stats.ssr++;
+          } else {
+            const rSsrPlus = (CFG.rates["SSR+"] || 0.05) * mult;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const rR = (CFG.rates.R || 7) * mult;
+            const x = Math.random() * 100;
+            let rarity = null;
+            if (x < rSsrPlus) rarity = "SSR+";
+            else if (x < rSsrPlus + rSsr) rarity = "SSR";
+            else if (x < rSsrPlus + rSsr + rSr) rarity = "SR";
+            else if (x < rSsrPlus + rSsr + rSr + rR) rarity = "R";
+            if (rarity) {
+              if (rarity === "SSR+") { bp.ssrPlusPick = 0; bp.ssrUp = 0; bp.sr = 0; S.stats.ssrPlus++; chosen = ssrPlusId ? (CHARS.find(c => c.id === ssrPlusId) || pickCharByRarity("SSR+", b)) : pickCharByRarity("SSR+", b); }
+              else if (rarity === "SSR") { bp.ssrUp = 0; bp.sr = 0; S.stats.ssr++; chosen = (ssrUpIds.length && Math.random() < 0.5) ? pickFromIds(ssrUpIds, "SSR") : pickCharByRarity("SSR", b); }
+              else if (rarity === "SR") { bp.sr = 0; S.stats.sr++; chosen = pickCharByRarity("SR", b); }
+              else chosen = pickCharByRarity("R", b);
+            }
+          }
+        } else {
+          // exclusive: 3 SSR+ chỉ định + UR chỉ định (0.0000001%, không pity UR), pity SSR+ = 180
+          const bp = S.bannerPity.exclusive;
+          bp.ssrPlus++; bp.urMilestone++;
+          const ssrPlusIds = (b.ssrPlusPicks && b.ssrPlusPicks.length) ? b.ssrPlusPicks : (b.up || []);
+          const urId = b.urPick || "";
+          const urRate = CFG.rates.UR ?? 0.0000001;
+          const hitUr = (Math.random() * 100) < urRate;
+          if (hitUr && urId) {
+            chosen = CHARS.find(c => c.id === urId) || pickCharByRarity("UR", b);
+            S.stats.ur = (S.stats.ur || 0) + 1;
+          } else if (bp.ssrPlus >= (b.pity?.ssrPlus || 180)) {
+            bp.ssrPlus = 0;
+            chosen = pickFromIds(ssrPlusIds, "SSR+");
+            S.stats.ssrPlus++;
+          } else {
+            const rSsrPlus = (CFG.rates["SSR+"] || 0.05) * mult;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const rR = (CFG.rates.R || 7) * mult;
+            const x = Math.random() * 100;
+            if (x < rSsrPlus) { bp.ssrPlus = 0; chosen = pickFromIds(ssrPlusIds, "SSR+"); S.stats.ssrPlus++; }
+            else if (x < rSsrPlus + rSsr) { chosen = pickCharByRarity("SSR", null); S.stats.ssr++; }
+            else if (x < rSsrPlus + rSsr + rSr) { chosen = pickCharByRarity("SR", null); S.stats.sr++; }
+            else if (x < rSsrPlus + rSsr + rSr + rR) { chosen = pickCharByRarity("R", null); }
+          }
+        }
+
+        if (chosen) {
+          give(chosen);
+          last.push(chosen);
+          S.history.unshift({ name: chosen.name, rarity: chosen.rarity, t: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) });
+        } else {
+          const partQty = CFG.partDropMin + (Math.random() * (CFG.partDropMax - CFG.partDropMin + 1) | 0);
+          S.parts = (S.parts || 0) + partQty;
+          S.stats.parts += partQty;
+          gainedParts += partQty;
+          last.push({ part: true, qty: partQty });
+          S.history.unshift({ name: `Mảnh linh kiện ×${partQty}`, rarity: "PART", t: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) });
+        }
+      }
+      if (S.history.length > 50) S.history = S.history.slice(0, 50);
+
+      const rankOrd = { PART: 0, R: 1, SR: 2, SSR: 3, "SSR+": 4, UR: 5 };
+      let best = "PART";
+      last.forEach(item => {
+        const r = item.part ? "PART" : item.rarity;
+        if ((rankOrd[r] || 0) > (rankOrd[best] || 0)) best = r;
+      });
+      flashRar = (best === "SR" || best === "SSR" || best === "SSR+" || best === "UR") ? best : "";
+      playChime(best);
+      if (gainedParts > 0 && !msg) msg = `Nhận được ${gainedParts} Mảnh linh kiện (tổng: ${S.parts}).`;
+      revealMode = "stage";
+      draw();
+      flashRar = "";
+    }
+
+    // Mua Hòm tùy chọn S (SSR) hoặc Hòm tùy chọn SR (SR) -> nhận đúng nhân vật đã chọn ở dropdown
+    function buyShardChest(kind) {
+      if (kind === "SR_S") {
+        const cost = CFG.shardCostSR || 20;
+        if ((S.shardLow || 0) < cost) return;
+        const pool = CHARS.filter(c => c.rarity === "SR" || c.rarity === "SSR");
+        const c = pool.find(x => x.id === pickSRCharId) || pool[0];
+        if (!c) return;
+        S.shardLow -= cost;
+        give(c);
+        window.chestReward = { charId: c.id, name: c.name, rarity: c.rarity, label: "Đã đổi thẻ" };
+        msg = `Đã đổi thẻ ${c.name} (${c.rarity}).`;
+        if (typeof save === "function") save();
+        return draw();
+      }
+      if (kind === "SSR") {
+        const cost = CFG.shardCostSSR || 40;
+        if ((S.shardHigh || 0) < cost) return;
+        const pool = CHARS.filter(c => c.rarity === "SSR");
+        const c = pool.find(x => x.id === pickSCharId) || pool[0];
+        if (!c) return;
+        S.shardHigh -= cost;
+        give(c);
+        window.chestReward = { charId: c.id, name: c.name, rarity: c.rarity, label: "Đã đổi thẻ" };
+        msg = `Đã đổi thẻ ${c.name} (${c.rarity}).`;
+        if (typeof save === "function") save();
+        return draw();
+      }
+    }
+
+    function setMineTier(id) {
+      const t = MINE_TIERS.find(x => x.id === id);
+      if (!t || S.level < t.minLvl) return;
+      S.mineTier = id;
+      msg = `Đã chuyển xuống ${t.name} (${t.drops} tài nguyên/lượt).`;
+      draw();
+    }
+
+    // Đào tài nguyên theo tầng mỏ + cơ hội rớt vật phẩm sự kiện & túi Mảnh linh kiện bất ngờ
+    function mine() {
+      const t = MINE_TIERS.find(x => x.id === (S.mineTier || 0)) || MINE_TIERS[0];
+      const activeTier = S.level >= t.minLvl ? t : MINE_TIERS[0];
+      const found = {};
+      for (let i = 0; i < activeTier.drops; i++) {
+        let k = 0;
+        while (k < RES.length - 1 && Math.random() < Math.min(.85, activeTier.bonusProb * (1 + luck() / 100))) k++;
+        found[RES[k][0]] = (found[RES[k][0]] || 0) + 1;
+      }
+      events().forEach(e => {
+        if (Math.random() < .3) found[e[0]] = 1;
+      });
+      for (const n in found) S.res[n] = (S.res[n] || 0) + found[n];
+
+      let extraMsg = "";
+      if (Math.random() < activeTier.partChance) {
+        const bonusParts = 1 + (Math.random() * 3 | 0);
+        S.parts = (S.parts || 0) + bonusParts;
+        extraMsg = ` · Bất ngờ nhặt được Mảnh linh kiện ×${bonusParts}!`;
+      }
+      msg = `[${activeTier.name}] Đào được: ` + Object.entries(found).map(([n, q]) => n + " ×" + q).join(", ") + extraMsg;
+      draw();
+    }
+
+    // Bán nhanh toàn bộ tài nguyên đang được cửa hàng thu mua
+    function sellAllBuying() {
+      let totalV = 0, soldCount = 0;
+      buying().forEach(n => {
+        if (S.res[n]) {
+          totalV += price(n) * S.res[n];
+          soldCount += S.res[n];
+          delete S.res[n];
+        }
+      });
+      if (!totalV) {
+        msg = "Không có tài nguyên nào thuộc danh sách thu mua hiện tại.";
+        return draw();
+      }
+      S.coins += totalV;
+      S.xp += totalV;
+      while (S.xp >= need()) {
+        S.xp -= need();
+        S.level++;
+      }
+      msg = `Đã bán nhanh ${soldCount} tài nguyên, nhận ${totalV} xu!`;
+      draw();
+    }
+
+    // Bán tài nguyên nhận xu & EXP tương ứng
+    function sell(n) {
+      const v = price(n) * S.res[n];
+      S.coins += v;
+      S.xp += v;
+      delete S.res[n];
+      while (S.xp >= need()) {
+        S.xp -= need();
+        S.level++;
+      }
+      msg = "Đã bán, được " + v + " xu";
+      draw();
+    }
+
+    // Mua thuốc may mắn (cộng dồn thời gian nếu đang có hiệu lực)
+    function potion() {
+      if (S.coins < ((CFG && CFG.potion && CFG.potion.price) || 5000)) return;
+      S.coins -= ((CFG && CFG.potion && CFG.potion.price) || 5000);
+      const _prevPotion = Number(S.potion) || 0; S.potion = Math.max(Date.now(), _prevPotion) + (CFG && CFG.potion && CFG.potion.minutes) * 6e4; _luckWasActive = true;
+      draw();
+    }
+
+    // Gắn/gỡ nhân vật yêu thích (tối đa 14)
+    function toggleFav(id) {
+      msg = "";
+      if (S.fav.includes(id)) S.fav = S.fav.filter(x => x !== id);
+      else if (S.fav.length < 14) S.fav.push(id);
+      else msg = "Tối đa 14 nhân vật.";
+      if (typeof save === "function") save();
+      draw();
+    }
+
+    // Cắt vuông, nén ảnh đại diện 128x128 và lưu riêng vào localStorage
+    function setAvt(f) {
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+        const m = Math.min(img.width, img.height);
+        c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+        const compressed = c.toDataURL("image/jpeg", .72);
+        URL.revokeObjectURL(img.src);
+        if (saveAvt(user, compressed)) {
+          avtCache = compressed;
+          msg = "Đã cập nhật ảnh đại diện.";
+        }
+        draw();
+      };
+      img.src = URL.createObjectURL(f);
+    }
+
+    function getVnDateKey() {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+    }
+    function daily() {
+      const d = getVnDateKey();
+      if (S.day === d) msg = "Hôm nay bạn nhận rồi (reset 00:00 VN).";
+      else {
+        S.day = d;
+        S.coins += CFG.daily;
+        msg = `Đã nhận quà hằng ngày +${CFG.daily} xu!`;
+      }
+      draw();
+    }
+
+    // Mốc sao & khung thẻ theo số lượng nhân vật trùng
+    const TIER_NAMES = ["Chưa đạt sao", "Sắt", "Vàng", "Kim cương", "Đỏ ngọc", "Cầu vồng (MAX)"];
+    const getStarRank = n => n >= 100 ? 5 : n >= 70 ? 4 : n >= 40 ? 3 : n >= 20 ? 2 : n >= 5 ? 1 : 0;
+
+    function renderStars(rank, isDetail = false) {
+      let html = `<div class="stars-row${isDetail ? " detail-stars" : ""}">`;
+      for (let i = 1; i <= 5; i++) {
+        if (i <= rank) html += `<span class="star-on s${rank}">★</span>`;
+        else html += `<span class="star-off">★</span>`;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function rarClass(rarity) {
+      return rarity === "SSR+" ? "SSR+" : rarity;
+    }
+
+    function partCard(qty) {
+      return `<div class="card PART">
+        <span class="rar-badge PART">MẢNH</span>
+        <div class="part-icon">⚙️</div>
+        <b>Mảnh linh kiện<br>×${qty}</b>
+      </div>`;
+    }
+
+    function card(c, isNew) {
+      const n = S.own[c.id] || 0;
+      const f = getStarRank(n);
+      const rc = rarClass(c.rarity);
+      return `<div class="card ${rc} f${f} ${n ? "" : "locked"}" onclick="sel='${c.id}';asideTab='info';draw()">
+        <span class="rar-badge ${rc}">${c.rarity}</span>
+        ${isNew ? `<span class="new-badge">MỚI!</span>` : ""}
+        <img src="${getCharArtSrc(c)}" alt="" onerror="if(this.src.includes('/skins/')){nextSkinImg(this,this.src.split('/skins/')[1].split('.')[0],'${c.id}');}else{nextImg(this,'${c.id}');}">
+        <b>${c.name}${renderStars(f, false)}</b>
+      </div>`;
+    }
+
+    const btn = (t, f, off, cls = "") => `<button class="${cls}" onclick="${f}" ${off ? "disabled" : ""}>${t}</button>`;
+
+
+
+    // ===== CÁC HÀM ADMIN TEST (SV TEST) =====
+    function admCoins(amount) {
+      if (!isAdmin()) return;
+      S.coins = Math.max(0, (S.coins || 0) + amount);
+      msg = `Admin: Đã cộng ${amount} xu (hiện có: ${S.coins}).`;
+      draw();
+    }
+    function admParts(amount) {
+      if (!isAdmin()) return;
+      S.parts = Math.max(0, (S.parts || 0) + amount);
+      msg = `Admin: Đã cộng ${amount} Mảnh linh kiện (hiện có: ${S.parts}).`;
+      draw();
+    }
+    function admLevel(add) {
+      if (!isAdmin()) return;
+      S.level = Math.max(1, (S.level || 1) + add);
+      msg = `Admin: Đã nâng lên Cấp ${S.level}.`;
+      draw();
+    }
+    function admUnlockAll(qty = 1) {
+      if (!isAdmin()) return;
+      CHARS.forEach(c => {
+        S.own[c.id] = (S.own[c.id] || 0) + qty;
+        S.seen[c.id] = false;
+      });
+      msg = `Admin: Đã cộng +${qty} bản cho toàn bộ ${CHARS.length} nhân vật.`;
+      draw();
+    }
+    function admSetPity(sr, ssr) {
+      if (!isAdmin()) return;
+      S.pitySr = sr;
+      S.pitySsr = ssr;
+      S.pity = ssr;
+      msg = `Admin: Đã đặt pity SR=${sr}, SSR=${ssr}.`;
+      draw();
+    }
+    function admReset() {
+      if (!isAdmin()) return;
+      const keepHash = S.passHash;
+      S = { ...fresh(), passHash: keepHash };
+      msg = "Admin: Đã reset dữ liệu tài khoản test về mặc định.";
+      draw();
+    }
+
+
+    const escHtml = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const getDisplayName = () => (S && typeof S.displayName === "string" && S.displayName.trim()) ? S.displayName.trim() : user;
+    function setDisplayName(val) {
+      const clean = String(val || "").trim().slice(0, 24);
+      S.displayName = clean;
+      saveDispName(user, clean);
+      save();
+      msg = clean ? `Đã đổi tên hiển thị thành "${clean}".` : "Đã đặt lại tên hiển thị theo tài khoản đăng nhập.";
+      draw();
+    }
+
+    // Xuất file save JSON để sao lưu hoặc chuyển máy (iPhone/iPad)
+    function exportSave() {
+      const payload = {
+        app: "gacha-cua-toi",
+        version: 1,
+        build: BUILD_VER,
+        user,
+        exportedAt: new Date().toISOString(),
+        data: S
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `gacha-save-${user}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      msg = "Đã tải xuống file sao lưu (.json).";
+      draw();
+    }
+
+    // Nhập file save JSON kèm kiểm tra cấu trúc cơ bản
+    function importSave(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const d = parsed && parsed.data ? parsed.data : null;
+          if (!d || typeof d.coins !== "number" || typeof d.level !== "number" || typeof d.own !== "object") {
+            msg = "File save không hợp lệ.";
+            return draw();
+          }
+          if (d.coins < 0 || d.level < 1) {
+            msg = "Dữ liệu trong file save không hợp lệ.";
+            return draw();
+          }
+          const keepDisp = (d && typeof d.displayName === "string" && d.displayName.trim()) ? d.displayName.trim().slice(0, 24) : (S.displayName || loadDispName(user));
+          S = { ...fresh(), ...d, displayName: keepDisp, passHash: S.passHash };
+          saveDispName(user, keepDisp);
+          save();
+          msg = "Đã khôi phục dữ liệu từ file save!";
+        } catch (e) {
+          msg = "Không đọc được file JSON.";
+        }
+        draw();
+      };
+      reader.readAsText(file);
+    }
+
+    async function loadGameData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+        if (d.cfg) CFG = d.cfg;
+        if (Array.isArray(d.res)) RES = d.res;
+        if (Array.isArray(d.events)) EVENTS = d.events;
+        if (Array.isArray(d.chars)) CHARS = d.chars;
+        if (Array.isArray(d.banners)) BANNERS = d.banners;
+        BUILD_VER = d.build || "";
+        pickSCharId = (CHARS.find(c => c.rarity === "SSR") || CHARS[0] || { id: "" }).id;
+        pickSRCharId = (CHARS.find(c => c.rarity === "SR") || CHARS[0] || { id: "" }).id;
+      } catch (e) {
+        msg = "Không tải được data.json (hãy mở qua GitHub Pages hoặc local server).";
+      }
+      draw();
+    }
+
+    // Hàm vẽ lại toàn bộ giao diện theo tab hiện tại (view)
+    function draw() {
+      if (!user) {
+        const prevName = $("name") ? $("name").value : "";
+        $("app").innerHTML = `
+          <div class="login-box">
+            <h1>Gacha của tôi</h1>
+            <p>Nhập tên và mật khẩu để tạo hoặc mở hồ sơ.</p>
+            <div class="login-form">
+              <input id="name" placeholder="Tên người chơi" value="${prevName.replace(/"/g, "&quot;")}">
+              <input id="pass" type="password" placeholder="Mật khẩu">
+              ${btn("Vào game", "login()")}
+            </div>
+            <div class="login-err">${msg}</div>
+          </div>`;
+        return;
+      }
+
+      save();
+      const potionMs = Math.max(0, (Number(S.potion) || 0) - Date.now()); const left = potionMs / 1000 | 0; _luckWasActive = potionMs > 0;
+      const tabs = [["Quay", "✨"], ["Đào", "⛏️"], ["Cửa hàng", "🛒"], ["Túi đồ", "🎒"], ["Danh sách", "📖"], ["Hồ sơ", "👤"], ["Cài đặt", "⚙️"]];
+
+      let h = `
+        <div class="hud">
+          <span class="chip ${isAdmin() ? "adm" : ""}"><img class="rank-badge-img" src="${getRankInfo(S.level).file}" alt="" onerror="this.remove()"> ${isAdmin() ? "🛠️ ADMIN · " : ""}${escHtml(getDisplayName())} · Cấp ${S.level} (${getLevelFrameName(S.level)})</span>
+          <span class="chip">🪙 <b>${S.coins}</b></span>
+          <span class="chip">⚙️ <b>${S.parts || 0}</b></span>
+          <span class="chip" id="hud-luck-chip">🍀 +${luck()}%${potionMs > 0 ? ` (${formatPotionRemaining(potionMs)})` : ""}</span>
+          <button class="mute-btn" onclick="toggleSfx()" title="Bật/tắt âm thanh quay">${S.sfx === false ? "🔇" : "🔊"}</button>
+        </div>
+        ${flashRar ? `<div class="flash-overlay ${flashRar}"></div>` : ""}
+        <div class="xp"><i style="width:${S.xp / need() * 100}%"></i></div>
+        <nav>
+          ${tabs.map(([v, i]) =>
+            `<button class="${v === view ? "on" : ""}" onclick="view='${v}';msg='';sel='';last=[];draw()"><span>${i}</span>${v}</button>`
+          ).join("")}
+        </nav>
+        <div class="msg-bar">${msg}</div>`;
+
+      if (view === "Quay") {
+        const revGrid = app.querySelector(".grid.reveal");
+        if (revGrid) {
+          revGrid.classList.toggle("single-pull", revGrid.children.length === 1);
+        }
+        ensureBannerPity();
+        const st = S.stats || { pulls: 0, sr: 0, ssr: 0, ssrPlus: 0, ur: 0, parts: 0 };
+        const hist = S.history || [];
+        const openBanners = BANNERS.map((b, i) => ({ b, i })).filter(x => openB(x.b));
+        if (!openBanners.some(x => x.i === activeBanner) && openBanners.length) {
+          activeBanner = openBanners[0].i;
+          historyBannerKey = getBannerKey(openBanners[0].b);
+        }
+        const curEntry = openBanners.find(x => x.i === activeBanner) || openBanners[0];
+        const curB = curEntry ? curEntry.b : null;
+        const curType = curB ? (curB.type || (curEntry.i === 0 ? "standard" : "limited")) : "standard";
+        const p1 = curB ? (curB.price1 || (curType === "exclusive" ? 15000 : curType === "limited" ? 5000 : 1000)) : 1000;
+        const p10 = curB ? (curB.price10 || p1 * 10) : 10000;
+        const bp = S.bannerPity[curType] || {};
+        const pityLine = curType === "standard"
+          ? `Pity SR: <b>${Math.max(0, (curB.pity?.sr || 100) - (bp.sr || 0))}</b> · Pity SSR: <b>${Math.max(0, (curB.pity?.ssr || 150) - (bp.ssr || 0))}</b>`
+          : curType === "limited"
+          ? `Pity SSR Rate-up: <b>${Math.max(0, (curB.pity?.ssrUp || 100) - (bp.ssrUp || 0))}</b> · Pity SSR+ Chỉ định: <b>${Math.max(0, (curB.pity?.ssrPlusPick || 200) - (bp.ssrPlusPick || 0))}</b>`
+          : `Pity SSR+: <b>${Math.max(0, (curB.pity?.ssrPlus || 180) - (bp.ssrPlus || 0))}</b> · Mốc UR (0.0000001%, không pity): <b>${bp.urMilestone || 0}/${curB.pity?.urMilestone || 500}</b>`;
+        const showcaseItems = curB ? [
+          ...(curType === "exclusive" && curB.urPick ? [{ id: curB.urPick, tag: "UR", cls: "ur" }] : []),
+          ...(curType === "exclusive" ? (curB.ssrPlusPicks || []).map(id => ({ id, tag: "SSR+", cls: "ssrp" })) : []),
+          ...(curType === "limited" && curB.ssrPlusPick ? [{ id: curB.ssrPlusPick, tag: "SSR+", cls: "ssrp" }] : []),
+          ...(curType === "limited" ? (curB.ssrUp || []).map(id => ({ id, tag: "SSR", cls: "ssr" })) : [])
+        ].map(x => ({ ...x, c: CHARS.find(c => c.id === x.id) })).filter(x => x.c) : [];
+
+        let revealHtml = "";
+        if (last.length && revealMode === "stage") {
+          revealHtml = `
+            <div class="reveal-stage">
+              <div class="reveal-head">
+                <h3>Kết quả lượt quay (${last.length} vật phẩm)</h3>
+                <div class="reveal-actions">
+                  <button class="ghost-btn" onclick="revealMode='strip';draw()">Thu gọn</button>
+                  <button class="ghost-btn" onclick="last=[];draw()">Đóng</button>
+                </div>
+              </div>
+              <div class="grid reveal">${last.map(c => c.part ? partCard(c.qty) : card(c, S.seen[c.id])).join("")}</div>
+            </div>`;
+        } else if (last.length && revealMode === "strip") {
+          revealHtml = `
+            <div class="reveal-strip">
+              <div class="reveal-mini-cards">
+                <b style="color:#ffd36b;font-size:13px">Vừa nhận:</b>
+                ${last.map(c => `<span class="reveal-mini-chip">${c.part ? `⚙️ ×${c.qty}` : `${c.rarity} · ${c.name}`}</span>`).join("")}
+              </div>
+              <div class="reveal-actions">
+                <button class="ghost-btn" onclick="revealMode='stage';draw()">Mở rộng</button>
+                <button class="ghost-btn" onclick="last=[];draw()">Ẩn</button>
+              </div>
+            </div>`;
+        }
+
+        h += `
+          <p class="pity-note">${pityLine}</p>
+          <div class="banner-tabs">
+            ${openBanners.map(({ b, i }) => `
+              <button class="banner-tab ${i === activeBanner ? "on" : ""}" onclick="activeBanner=${i};draw()">
+                ${b.type === "exclusive" ? "🔥 " : i ? "✨ " : "🎴 "}${b.name}
+              </button>`).join("")}
+          </div>
+          ${curEntry ? `
+            <div class="banner ${curType === "exclusive" ? "exc" : curEntry.i ? "lim" : ""}">
+              <h2>${curEntry.b.name}</h2>
+              <p>${curEntry.b.desc}${curEntry.b.to ? `<br>Đóng lúc ${new Date(curEntry.b.to).toLocaleString("vi-VN")}` : ""}</p>
+              ${showcaseItems.length ? `
+                <div class="banner-showcase">
+                  ${showcaseItems.map(x => `
+                    <div class="showcase-card ${x.cls}">
+                      <img src="images/${x.c.id}.png" alt="${x.c.name}" onerror="nextImg(this,'${x.c.id}')">
+                      <span>${x.tag} · ${x.c.name}</span>
+                    </div>`).join("")}
+                </div>` : ""}
+              <div class="row" style="margin:0">
+                ${btn("Quay 1 · " + p1, `pull(1,${curEntry.i})`, S.coins < p1)}
+                ${btn("Quay 10 · " + p10, `pull(10,${curEntry.i})`, S.coins < p10)}
+              </div>
+            </div>` : ""}
+          ${revealHtml}
+          <div class="panel" style="text-align:center">
+            <div class="row" style="margin:0">
+              <span class="chip">Đã quay: <b>${st.pulls}</b></span>
+              <span class="chip">SR: <b>${st.sr}</b></span>
+              <span class="chip">SSR: <b>${st.ssr}</b></span>
+              <span class="chip">SSR+: <b>${st.ssrPlus}</b></span>
+              <span class="chip">UR: <b>${st.ur || 0}</b></span>
+              ${btn(showHistory ? "Ẩn lịch sử quay" : "Xem lịch sử (50 lượt gần nhất)", "showHistory=!showHistory;draw()")}
+            </div>
+            ${showHistory ? `
+              <div class="history-list">
+                ${hist.length ? hist.map(item => `
+                  <div class="hist-row ${item.rarity}">
+                    <span><b>[${item.rarity === "PART" ? "MẢNH" : item.rarity}]</b> ${item.name}</span>
+                    <span style="color:#bdb4ee;font-size:12px">${item.t}</span>
+                  </div>`).join("") : `<p style="margin:8px 0 0;color:#bdb4ee;font-size:13px">Chưa có lịch sử quay.</p>`}
+              </div>` : ""}
+          </div>`;
+      }
+
+      if (view === "Hồ sơ") {
+        const own = CHARS.filter(c => S.own[c.id]);
+        const frameCls = getLevelFrameClass(S.level);
+        h += `
+          <div class="panel">
+            <div class="profile-head">
+              ${avtCache ? `<img class="avt ${frameCls}" src="${avtCache}" alt="Ảnh đại diện">` : `<div class="avt ${frameCls}">👤</div>`}
+              <div style="flex:1;min-width:220px">
+                <h2 style="margin:0">${escHtml(getDisplayName())}</h2>
+                <div style="margin-top:6px;color:#d6cff7">Cấp ${S.level} · Viền ${getLevelFrameName(S.level)} · ${own.length}/${CHARS.length} nhân vật</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Cấp bậc hiện tại</h3>
+            ${(() => {
+              const cur = getRankInfo(S.level);
+              const idx = RANK_TIERS.findIndex(t => t.name === cur.name);
+              const nxt = RANK_TIERS[idx + 1];
+              const pct = nxt ? Math.max(0, Math.min(100, ((S.level - cur.min) / (nxt.min - cur.min)) * 100)) : 100;
+              return `
+                <div class="rank-layout">
+                  <div class="rank-card-left ${cur.cls}" style="--rk-c:${cur.color};--rk-glow:${cur.glow}">
+                    <div class="rank-emblem">
+                      <span>${cur.icon}</span>
+                    </div>
+                    <div class="rank-sub">${cur.title}</div>
+                    <div class="rank-prog"><i style="width:${pct}%"></i></div>
+                    <div style="font-size:12px;color:#bdb4ee">
+                      ${nxt ? `Tiến tới ${nxt.name} (Lv.${nxt.min})` : "Đã đạt bậc tối đa!"}
+                    </div>
+                  </div>
+                  <div class="rank-badges-right empty-badge-zone">
+                    <div class="empty-badge-text">Khu vực hiển thị Badge (sẽ cập nhật sau)</div>
+                  </div>
+                </div>`;
+            })()}
+          </div>
+          <div class="panel">
+            <h3>Yêu thích (${S.fav.length}/14)</h3>
+            <div class="fav-grid">
+              ${S.fav.map(id => CHARS.find(c => c.id === id)).filter(Boolean).map(c =>
+                card(c).replace(/onclick="[^"]*"/, `onclick="sel='${c.id}';view='Danh sách';draw();"`)
+              ).join("")}
+            </div>
+            <p style="margin:12px 0 0;text-align:center;font-size:13px;color:#bdb4ee">Chỉnh danh sách gắn/gỡ yêu thích trong tab <b>Cài đặt</b>.</p>
+          </div>`;
+      }
+
+      if (view === "Đào") {
+        const resItems = Object.entries(S.res);
+        h += `
+          <div class="panel mine-zone">
+            <div class="mine-tiers">
+              ${MINE_TIERS.map(t => `
+                <button class="tier-btn ${(S.mineTier || 0) === t.id ? "on" : ""}" onclick="setMineTier(${t.id})" ${S.level < t.minLvl ? "disabled" : ""}>
+                  ${t.name} (Lv.${t.minLvl}+ · ×${t.drops})
+                </button>`).join("")}
+            </div>
+            <button class="mine-btn" onclick="mine()">⛏️ Đào tài nguyên</button>
+            <div class="row">
+              ${btn("Quà hằng ngày", "daily()")}
+            </div>
+            <div class="mine-bag">
+              <h3>Tài nguyên đang có</h3>
+              <div class="res-list" style="margin-bottom:10px">
+                <span class="res-tag">Mảnh linh kiện <b>×${S.parts || 0}</b></span>
+              </div>
+              ${resItems.length
+                ? `<div class="res-list">${resItems.map(([n, q]) => `<span class="res-tag">${n} <b>×${q}</b></span>`).join("")}</div>`
+                : `<p style="margin:0;color:#d6cff7;font-size:14px">Chưa có tài nguyên nào.</p>`}
+            </div>
+          </div>`;
+      }
+
+            if (view === "Cửa hàng") { h += renderShopViewHtml(); }
+
+      if (view === "Túi đồ") {
+        const resItems = Object.entries(S.res);
+        h += `
+          <div class="panel">
+            <h3>Tài nguyên & Linh kiện</h3>
+            <div class="res-list" style="margin-bottom:10px">
+              <span class="res-tag">Mảnh linh kiện <b>×${S.parts || 0}</b></span>
+            </div>
+            ${resItems.length
+              ? `<div class="res-list">${resItems.map(([n, q]) => `<span class="res-tag">${n} <b>×${q}</b></span>`).join("")}</div>`
+              : `<p style="margin:0;color:#d6cff7">Chưa có tài nguyên.</p>`}
+          </div>`;
+      }
+
+      if (view === "Túi đồ" || view === "Danh sách") {
+        const c = CHARS.find(c => c.id === sel);
+        const n = c ? (S.own[c.id] || 0) : 0;
+        const f = getStarRank(n);
+        h += `
+          <div class="split">
+            <div id="dex-host" style="flex:1;min-width:230px">
+              ${renderDexListHtml(view)}
+            </div>
+            ${c ? `
+              <aside>
+                ${n ? `
+                  <div class="aside-tabs">
+                    <button type="button" class="aside-tab-btn ${asideTab === 'info' ? 'active' : ''}" onclick="asideTab='info';draw()">Thông tin</button>
+                    <button type="button" class="aside-tab-btn ${asideTab === 'skin' ? 'active' : ''}" onclick="asideTab='skin';draw()">Skin${(Array.isArray(c.skins) && c.skins.length) ? ` (${c.skins.length})` : ""}</button>
+                  </div>
+                ` : ""}
+                ${(n && asideTab === "skin") ? renderSkinTabHtml(c) : `
+                <div class="full-art-box ${n ? "" : "locked-art"} ${f === 5 ? "max-art" : ""}">
+                  <img src="${getCharArtSrc(c)}" alt="${c.name}" onerror="if(this.src.includes('/skins/')){nextSkinImg(this,this.src.split('/skins/')[1].split('.')[0],'${c.id}');}else{nextImg(this,'${c.id}',true);}">
+                </div>
+                <h3>${c.name}</h3>
+                ${renderStars(f, true)}
+                <p>${c.series}, ${c.rarity}</p>
+                <p>Đang có: <b>${n}</b> ${f ? `(${f}★ · <b>${TIER_NAMES[f]}</b>)` : ""}</p>
+                <p>Cách lấy: ${c.lim === 2 ? "Nhận từ banner đặc biệt, sự kiện" : (c.lim === 1 || c.lim === true) ? "Nhận từ banner limited/rate up" : "Nhận từ banner, đổi rương"}.</p>
+                <div class="tier-guide">
+                  Mốc nâng sao & khung: 5 con (1★ Sắt), 20 con (2★ Vàng), 40 con (3★ Kim cương), 70 con (4★ Đỏ ngọc), 100 con (5★ Cầu vồng MAX).
+                </div>`}
+              </aside>` : `
+              <aside class="empty-detail">
+                <span>Bấm vào thẻ nhân vật bên trái để xem thông tin và ảnh toàn thân tại đây.</span>
+              </aside>`}
+          </div>`;
+      }
+
+
+
+      if (view === "Cài đặt") {
+        setTimeout(() => { if (typeof mountBgSettings === "function") mountBgSettings(app); }, 0);
+        h += `
+          <div class="panel">
+            <h3>⚙️ Cài đặt</h3>
+            <div class="settings-box" style="margin-top:0;padding-top:0;border-top:0">
+              <div class="settings-row">
+                <span class="settings-label"><b>Tên hiển thị</b> — hiện trên Hồ sơ & thanh trên cùng</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input id="dispNameInput" maxlength="24" placeholder="Để trống = mặc định" value="${escHtml(S.displayName || "")}" onkeydown="if(event.key==='Enter'){event.preventDefault();setDisplayName(this.value);}" style="padding:7px 14px;font-size:13px;max-width:220px">
+                  ${btn("Lưu tên", "setDisplayName($('dispNameInput').value)")}
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label"><b>Ảnh đại diện</b> — cắt vuông tự động</span>
+                <label class="ghost-btn" style="border-radius:999px;cursor:pointer;display:inline-flex;align-items:center">
+                  Chọn ảnh
+                  <input type="file" accept="image/*" style="display:none" onchange="setAvt(this.files[0])">
+                </label>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label"><b>Âm thanh quay</b></span>
+                <button class="ghost-btn" onclick="toggleSfx()">${S.sfx === false ? "🔇 Đang tắt" : "🔊 Đang bật"}</button>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label"><b>Sao lưu / Chuyển máy</b> — file JSON</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="ghost-btn" onclick="exportSave()">Xuất save (.json)</button>
+                  <label class="ghost-btn" style="border-radius:999px;cursor:pointer;display:inline-flex;align-items:center">
+                    Nhập save
+                    <input type="file" accept=".json,application/json" style="display:none" onchange="importSave(this.files[0])">
+                  </label>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label"><b>Tài khoản</b></span>
+                <button class="ghost-btn" onclick="logout()">Đăng xuất</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>⭐ Yêu thích (${S.fav.length}/14)</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:#d6cff7">Bấm tên để gắn hoặc gỡ nhân vật khỏi Hồ sơ:</p>
+            <div class="row" style="justify-content:flex-start">
+              ${CHARS.filter(c => S.own[c.id]).map(c => `<button onclick="toggleFav('${c.id}')">${S.fav.includes(c.id) ? "★" : "☆"} ${c.name}</button>`).join("") || "Hãy quay để có nhân vật trước."}
+            </div>
+          </div>`;
+      }
+
+      $("app").innerHTML = h + renderOutfitModalHtml();
+    }
+
+
+
+    // ===== v3.3 SPEC OVERRIDES =====
+    const HISTORY_MAX_PER_BANNER = 300;
+    let historyBannerKey = "";
+
+    function getVNNow() {
+      const now = new Date();
+      return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 7 * 3600000);
+    }
+    function getVNDateKey(d = getVNNow()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function isVNWeekend(d = getVNNow()) { return d.getDay() === 0 || d.getDay() === 6; }
+    function getDailyRewardAmount(d = getVNNow()) {
+      return isVNWeekend(d) ? (CFG.dailyWeekend || 15000) : (CFG.dailyWeekday || CFG.daily || 5000);
+    }
+    function getTimeUntilNextReset() {
+      const vn = getVNNow(), next = new Date(vn);
+      next.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, next - vn);
+      return [Math.floor(diff / 3600000), Math.floor((diff % 3600000) / 60000), Math.floor((diff % 60000) / 1000)]
+        .map(n => String(n).padStart(2, "0")).join(":");
+    }
+
+    function getBannerKey(b) { return (b && (b.id || b.name)) || "standard"; }
+
+    function ensureShardState() {
+      S.shards = S.shards || { normal: 0, high: 0 };
+      S.bannerPity = S.bannerPity || {};
+      S.bannerHistory = S.bannerHistory || {};
+      if (Array.isArray(S.history) && S.history.length && !Object.keys(S.bannerHistory).length) {
+        S.bannerHistory.standard = S.history.slice(0, HISTORY_MAX_PER_BANNER);
+      }
+      Object.keys(S.bannerHistory).forEach(k => {
+        if (Array.isArray(S.bannerHistory[k]) && S.bannerHistory[k].length > HISTORY_MAX_PER_BANNER) {
+          S.bannerHistory[k] = S.bannerHistory[k].slice(0, HISTORY_MAX_PER_BANNER);
+        }
+      });
+      S.stats = S.stats || { pulls: 0, sr: 0, ssr: 0, ssrPlus: 0, ur: 0, parts: 0 };
+      S.history = S.history || [];
+    }
+    function getBannerHistoryList(bKey) {
+      ensureShardState();
+      if (!Array.isArray(S.bannerHistory[bKey])) S.bannerHistory[bKey] = [];
+      return S.bannerHistory[bKey];
+    }
+    function pushBannerHistory(bKey, entry) {
+      const list = getBannerHistoryList(bKey);
+      const maxLen = Math.min(HISTORY_MAX_PER_BANNER, Math.max(1, Number(CFG.historyLimitPerBanner) || HISTORY_MAX_PER_BANNER));
+      list.unshift(entry);
+      if (list.length > maxLen) list.length = maxLen;
+      S.bannerHistory[bKey] = list;
+      S.history = list.slice(0, 50);
+    }
+    function getBannerPrices(b) {
+      const t = b.type || "standard";
+      const p = (CFG.bannerPricing && CFG.bannerPricing[t]) || { x1: 1000, x10: 10000 };
+      return { x1: b.price1 || p.x1, x10: b.price10 || p.x10 };
+    }
+    function getBannerPityState(b) {
+      ensureShardState();
+      const key = getBannerKey(b);
+      if (!S.bannerPity[key]) S.bannerPity[key] = { sr: 0, ssr: 0, ssrPlus: 0, ur: 0 };
+      return S.bannerPity[key];
+    }
+    function getBannerPityPillsHtml(b) {
+      const bp = getBannerPityState(b);
+      const cfgPity = (CFG.bannerPity && CFG.bannerPity[b.type]) || {};
+      if (b.type === "standard") {
+        const srRem = Math.max(0, (cfgPity.sr || 100) - (bp.sr || 0));
+        const ssrRem = Math.max(0, (cfgPity.ssr || 150) - (bp.ssr || 0));
+        return `<span class="pity-corner-pill">SR còn: ${srRem}</span><span class="pity-corner-pill">SSR còn: ${ssrRem}</span>`;
+      }
+      if (b.type === "limited") {
+        const ssrRem = Math.max(0, (cfgPity.ssr || 100) - (bp.ssr || 0));
+        const ssrPlusRem = Math.max(0, (cfgPity.ssrPlus || 200) - (bp.ssrPlus || 0));
+        return `<span class="pity-corner-pill">SSR rate-up còn: ${ssrRem}</span><span class="pity-corner-pill ssrplus">SSR+ còn: ${ssrPlusRem}</span><span class="pity-corner-pill ur">UR: Không pity</span>`;
+      }
+      const ssrPlusRem = Math.max(0, (cfgPity.ssrPlus || 180) - (bp.ssrPlus || 0));
+      const urRem = Math.max(0, (cfgPity.ur || 500) - (bp.ur || 0));
+      return `<span class="pity-corner-pill ssrplus">SSR+ còn: ${ssrPlusRem}</span><span class="pity-corner-pill ur">UR còn: ${urRem}</span>`;
+    }
+
+    const _origGive = give;
+    give = function(c) {
+      ensureShardState();
+      const prev = S.own[c.id] || 0;
+      S.seen[c.id] = !prev;
+      const next = prev + 1;
+      S.own[c.id] = next;
+      if (next >= 101) {
+        const dropCfg = (CFG.shardDrop) || { R: 1, SR: 3, SSR: 5, "SSR+": 20, UR: 100 };
+        const qty = dropCfg[c.rarity] || 1;
+        if (c.rarity === "R" || c.rarity === "SR") {
+          S.shards.normal = (S.shards.normal || 0) + qty;
+          return { kind: "normal", qty };
+        } else {
+          S.shards.high = (S.shards.high || 0) + qty;
+          return { kind: "high", qty };
+        }
+      }
+      return null;
+    };
+
+    function pickFromIdsOrPool(ids, fallbackRarity) {
+      const list = (ids || []).map(id => CHARS.find(c => c.id === id)).filter(Boolean);
+      if (list.length) return list[Math.random() * list.length | 0];
+      const pool = CHARS.filter(c => c.rarity === fallbackRarity);
+      return (pool.length ? pool : CHARS)[Math.random() * (pool.length ? pool.length : CHARS.length) | 0];
+    }
+
+    pull = function(n, i) {
+      const b = BANNERS[i];
+      if (!b || !openB(b)) { msg = "Banner đã đóng."; return draw(); }
+      const bKey = getBannerKey(b);
+      historyBannerKey = bKey;
+      const pr = getBannerPrices(b);
+      const cost = n === 10 ? pr.x10 : pr.x1;
+      if (S.coins < cost) return;
+      S.coins -= cost;
+      last = [];
+      const bp = getBannerPityState(b);
+      const cfgPity = (CFG.bannerPity && CFG.bannerPity[b.type]) || {};
+      let gainedParts = 0, gainedNormal = 0, gainedHigh = 0;
+
+      for (let k = 0; k < n; k++) {
+        bp.sr = (bp.sr || 0) + 1;
+        bp.ssr = (bp.ssr || 0) + 1;
+        bp.ssrPlus = (bp.ssrPlus || 0) + 1;
+        bp.ur = (bp.ur || 0) + 1;
+        let c = null;
+
+        if (b.type === "standard") {
+          if (bp.ssr >= (cfgPity.ssr || 150)) { c = pickFromIdsOrPool([], "SSR"); bp.ssr = 0; bp.sr = 0; }
+          else if (bp.sr >= (cfgPity.sr || 100)) { c = pickFromIdsOrPool([], "SR"); bp.sr = 0; }
+          else {
+            const mult = 1 + luck() / 100;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const rR = (CFG.rates.R || 7) * mult;
+            const x = Math.random() * 100;
+            if (x < rSsr) { c = pickFromIdsOrPool([], "SSR"); bp.ssr = 0; bp.sr = 0; }
+            else if (x < rSsr + rSr) { c = pickFromIdsOrPool([], "SR"); bp.sr = 0; }
+            else if (x < rSsr + rSr + rR) c = pickFromIdsOrPool([], "R");
+          }
+        } else if (b.type === "limited") {
+          const urChance = ((CFG.rates && CFG.rates.UR) || 0.0000001) / 100;
+          if (Math.random() < urChance) {
+            c = pickFromIdsOrPool(b.featuredUr, "UR");
+          } else if (bp.ssrPlus >= (cfgPity.ssrPlus || 200)) {
+            c = pickFromIdsOrPool(b.featuredSsrPlus, "SSR+"); bp.ssrPlus = 0; bp.ssr = 0;
+          } else if (bp.ssr >= (cfgPity.ssr || 100)) {
+            c = pickFromIdsOrPool(b.rateUpSsr, "SSR"); bp.ssr = 0;
+          } else {
+            const mult = 1 + luck() / 100;
+            const rSsrPlus = (CFG.rates["SSR+"] || 0.05) * mult;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const rR = (CFG.rates.R || 7) * mult;
+            const x = Math.random() * 100;
+            if (x < rSsrPlus) { c = pickFromIdsOrPool(b.featuredSsrPlus, "SSR+"); bp.ssrPlus = 0; bp.ssr = 0; }
+            else if (x < rSsrPlus + rSsr) { c = pickFromIdsOrPool(b.rateUpSsr, "SSR"); bp.ssr = 0; }
+            else if (x < rSsrPlus + rSsr + rSr) c = pickFromIdsOrPool([], "SR");
+            else if (x < rSsrPlus + rSsr + rSr + rR) c = pickFromIdsOrPool([], "R");
+          }
+        } else {
+          if (bp.ur >= (cfgPity.ur || 500)) {
+            c = pickFromIdsOrPool(b.featuredUr, "UR"); bp.ur = 0; bp.ssrPlus = 0;
+          } else if (bp.ssrPlus >= (cfgPity.ssrPlus || 180)) {
+            c = pickFromIdsOrPool(b.featuredSsrPlus, "SSR+"); bp.ssrPlus = 0;
+          } else {
+            const mult = 1 + luck() / 100;
+            const rUr = ((CFG.rates && CFG.rates.UR) || 0.0000001) * mult;
+            const rSsrPlus = (CFG.rates["SSR+"] || 0.05) * mult;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const x = Math.random() * 100;
+            if (x < rUr) { c = pickFromIdsOrPool(b.featuredUr, "UR"); bp.ur = 0; bp.ssrPlus = 0; }
+            else if (x < rUr + rSsrPlus) { c = pickFromIdsOrPool(b.featuredSsrPlus, "SSR+"); bp.ssrPlus = 0; }
+            else if (x < rUr + rSsrPlus + rSsr) c = pickFromIdsOrPool([], "SSR");
+            else if (x < rUr + rSsrPlus + rSsr + rSr) c = pickFromIdsOrPool([], "SR");
+          }
+        }
+
+        const tStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        S.stats.pulls++;
+        if (c) {
+          if (c.rarity === "UR") S.stats.ur = (S.stats.ur || 0) + 1;
+          else if (c.rarity === "SSR+") S.stats.ssrPlus++;
+          else if (c.rarity === "SSR") S.stats.ssr++;
+          else if (c.rarity === "SR") S.stats.sr++;
+          const sh = give(c);
+          if (sh?.kind === "normal") gainedNormal += sh.qty;
+          if (sh?.kind === "high") gainedHigh += sh.qty;
+          last.push(c);
+          pushBannerHistory(bKey, { name: c.name, rarity: c.rarity, t: tStr });
+        } else {
+          const pq = CFG.partDropMin + (Math.random() * (CFG.partDropMax - CFG.partDropMin + 1) | 0);
+          S.parts = (S.parts || 0) + pq;
+          S.stats.parts += pq;
+          gainedParts += pq;
+          last.push({ part: true, qty: pq });
+          pushBannerHistory(bKey, { name: `Mảnh linh kiện ×${pq}`, rarity: "PART", t: tStr });
+        }
+      }
+      const ord = { PART: 0, R: 1, SR: 2, SSR: 3, "SSR+": 4, UR: 5 };
+      let best = "PART";
+      last.forEach(item => { const r = item.part ? "PART" : item.rarity; if ((ord[r] || 0) > (ord[best] || 0)) best = r; });
+      flashRar = (best === "SR" || best === "SSR" || best === "SSR+" || best === "UR") ? best : "";
+      playChime(best);
+      const notes = [];
+      if (gainedParts) notes.push(`+${gainedParts} Mảnh linh kiện`);
+      if (gainedNormal) notes.push(`+${gainedNormal} Mảnh thường (S/SR)`);
+      if (gainedHigh) notes.push(`+${gainedHigh} Mảnh cao cấp`);
+      msg = notes.length ? `Nhận thêm: ${notes.join(", ")}.` : "";
+      revealMode = "stage";
+      draw();
+      flashRar = "";
+    };
+
+    function redeemNormalBox() {
+      ensureShardState();
+      const costs = (CFG.shardCosts) || { ssrSr_R: 10, ssrSr_SR: 30, ssr_SSR: 10 };
+      const pool = CHARS.filter(c => c.rarity === "R" || c.rarity === "SR");
+      const c = pool.find(x => x.id === pickSRCharId) || pool[0];
+      if (!c) return;
+      const needShards = c.rarity === "SR" ? costs.ssrSr_SR : costs.ssrSr_R;
+      if ((S.shards.normal || 0) < needShards) return;
+      S.shards.normal -= needShards;
+      give(c);
+      window.chestReward = { charId: c.id, name: c.name, rarity: c.rarity, label: "Đã đổi thẻ" };
+      msg = `Đã đổi thẻ ${c.name} (${c.rarity}).`;
+      if (typeof save === "function") save();
+      draw();
+    }
+
+    function redeemHighSsrBox() {
+      ensureShardState();
+      const costs = (CFG.shardCosts) || { ssrSr_R: 10, ssrSr_SR: 30, ssr_SSR: 10 };
+      if ((S.shards.high || 0) < costs.ssr_SSR) return;
+      const pool = CHARS.filter(c => c.rarity === "SSR");
+      const c = pool.find(x => x.id === pickSCharId) || pool[0];
+      if (!c) return;
+      S.shards.high -= costs.ssr_SSR;
+      give(c);
+      window.chestReward = { charId: c.id, name: c.name, rarity: c.rarity, label: "Đã đổi thẻ" };
+      msg = `Đã đổi thẻ ${c.name} (${c.rarity}).`;
+      if (typeof save === "function") save();
+      draw();
+    }
+
+    daily = function() {
+      ensureShardState();
+      const vn = getVNNow(), key = getVNDateKey(vn);
+      if (S.lastDaily === key || S.day === vn.toDateString()) {
+        msg = `Đã nhận hôm nay rồi! Reset sau: ${getTimeUntilNextReset()}`;
+        return draw();
+      }
+      const reward = getDailyRewardAmount(vn);
+      S.lastDaily = key;
+      S.day = vn.toDateString();
+      S.coins += reward;
+      msg = `Đã nhận +${reward.toLocaleString()} xu (${isVNWeekend(vn) ? "Cuối tuần" : "Ngày thường"} · UTC+7)!`;
+      draw();
+    };
+
+    const _origDraw = draw;
+    draw = function() {
+      _origDraw();
+      if (!user) return;
+      ensureShardState();
+      const app = $("app");
+      if (typeof applyBgState === "function") applyBgState(view);
+      app.querySelectorAll(".shard-chip").forEach(el => el.remove());
+      const _hudClean = app.querySelector(".hud");
+      if (_hudClean) {
+        _hudClean.querySelectorAll(".chip").forEach(ch => {
+          const t = (ch.textContent || "").trim();
+          if ((t.includes("S/SR:") || t.includes("Cao:")) && !t.includes("·")) {
+            ch.remove();
+          }
+        });
+      }
+      const hud = app.querySelector(".hud");
+      if (hud && !hud.querySelector(".shard-chip")) {
+        const sc = document.createElement("span");
+        sc.className = "chip shard-chip";
+        sc.innerHTML = `🧩 S/SR: <b>${S.shards.normal || 0}</b> · Cao: <b>${S.shards.high || 0}</b>`;
+        const mute = hud.querySelector(".mute-btn");
+        hud.insertBefore(sc, mute || null);
+      }
+
+      if (view === "Quay") {
+        const openBanners = BANNERS.map((b, i) => ({ b, i })).filter(x => openB(x.b));
+        if (!openBanners.some(x => x.i === activeBanner) && openBanners.length) {
+          activeBanner = openBanners[0].i;
+          historyBannerKey = getBannerKey(openBanners[0].b);
+        }
+        const curEntry = openBanners.find(x => x.i === activeBanner) || openBanners[0];
+        const bannerEl = app.querySelector(".banner");
+        if (curEntry && bannerEl) {
+          const b = curEntry.b;
+          const bKey = getBannerKey(b);
+          if (!historyBannerKey) historyBannerKey = bKey;
+          const pr = getBannerPrices(b);
+          const featIds = [...(b.featuredUr || []), ...(b.featuredSsrPlus || []), ...(b.rateUpSsr || [])];
+          const featChars = featIds.map(id => CHARS.find(c => c.id === id)).filter(Boolean);
+          bannerEl.className = "banner " + (b.type === "exclusive" ? "exc" : (b.type === "limited" ? "lim" : ""));
+          const stripHtml = featChars.length
+            ? `<div class="featured-strip">${featChars.map(c => `<div class="feat-card ${rarClass(c.rarity)}"><img src="images/${c.id}.png" alt="${c.name}" onerror="nextImg(this,'${c.id}')"><span>${c.rarity} · ${c.name}</span></div>`).join("")}</div>`
+            : "";
+          bannerEl.innerHTML = `
+            <div class="banner-pity-corner">${getBannerPityPillsHtml(b)}</div>
+            <h2>${b.name}</h2>
+            <p>${b.desc}</p>
+            ${stripHtml}
+            <div class="row" style="margin:0">
+              ${btn("Quay 1 · " + pr.x1.toLocaleString(), `pull(1,${curEntry.i})`, S.coins < pr.x1)}
+              ${btn("Quay 10 · " + pr.x10.toLocaleString(), `pull(10,${curEntry.i})`, S.coins < pr.x10)}
+            </div>`;
+
+          // Tách lịch sử theo từng banner (tối đa 300 dòng/banner)
+          const panels = Array.from(app.querySelectorAll(".panel"));
+          const histPanel = panels.find(p => (p.querySelector("h3")?.textContent || "").includes("Lịch sử"));
+          if (histPanel) {
+            const curBannerObj = BANNERS.find(x => getBannerKey(x) === historyBannerKey) || b;
+            const curKey = getBannerKey(curBannerObj);
+            const hList = getBannerHistoryList(curKey);
+            const tabsHtml = BANNERS.map(bn => {
+              const k = getBannerKey(bn);
+              const cnt = getBannerHistoryList(k).length;
+              const safeKey = encodeURIComponent(k);
+              return `<button type="button" class="banner-hist-tab ${k === curKey ? "active" : ""}" data-hkey="${safeKey}">${bn.name} (${cnt}/300)</button>`;
+            }).join("");
+            const rowsHtml = hList.length
+              ? hList.map(h => `<div class="hist-row ${h.rarity === "UR" ? "UR" : ""}"><span class="rar-badge ${h.rarity === "UR" ? "UR" : ""}">${h.rarity}</span><span>${h.name}</span><span class="muted">${h.t || ""}</span></div>`).join("")
+              : `<p class="muted">Chưa có lịch sử quay cho banner này.</p>`;
+            histPanel.innerHTML = `
+              <h3>Lịch sử roll theo banner (tối đa 300/banner)</h3>
+              <div class="banner-hist-tabs">${tabsHtml}</div>
+              <div class="hist-list">${rowsHtml}</div>`;
+            histPanel.querySelectorAll(".banner-hist-tab").forEach(btnEl => {
+              btnEl.addEventListener("click", () => {
+                historyBannerKey = decodeURIComponent(btnEl.dataset.hkey || "");
+                draw();
+              });
+            });
+          }
+        }
+        const pityNote = app.querySelector(".pity-note");
+        if (pityNote) pityNote.style.display = "none";
+      }
+
+      if (view === "Đào") {
+        const vn = getVNNow(), key = getVNDateKey(vn), claimed = S.lastDaily === key || S.day === vn.toDateString();
+        const reward = getDailyRewardAmount(vn);
+        const btns = app.querySelectorAll(".mine-zone .row button");
+        if (btns[0]) {
+          btns[0].id = "btn-daily";
+          btns[0].disabled = claimed;
+          btns[0].textContent = claimed
+            ? `Đã nhận hôm nay (${getTimeUntilNextReset()})`
+            : `Nhận ${reward.toLocaleString()} xu (${isVNWeekend(vn) ? "Cuối tuần" : "Ngày thường"})`;
+        }
+      }
+
+    };
+
+    setInterval(() => {
+      dailyCountdownText = getTimeUntilNextReset();
+      const el = $("btn-daily");
+      if (el && S && (S.lastDaily === getVNDateKey() || S.day === getVNNow().toDateString())) {
+        el.textContent = `Đã nhận hôm nay (${dailyCountdownText})`;
+      }
+    }, 1000);
+
+    loadGameData();
+  
+    // === v9: Quản lý lớp nền theo tab, đốm sáng trôi chậm & tùy chỉnh ảnh nền trong Cài đặt ===
+    const BG_CFG_KEY = "gacha_v33_bg_cfg";
+    function loadBgCfg() {
+      try {
+        const raw = localStorage.getItem(BG_CFG_KEY);
+        if (raw) return Object.assign({ url: "", dim: 0.72, orbs: true, scope: "all" }, JSON.parse(raw));
+      } catch (e) {}
+      return { url: "", dim: 0.72, orbs: true, scope: "all" };
+    }
+    function saveBgCfg(cfg) {
+      try { localStorage.setItem(BG_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+    function ensureBgLayers() {
+      if (!document.getElementById("bg-custom-layer")) {
+        const d1 = document.createElement("div"); d1.id = "bg-custom-layer";
+        const d2 = document.createElement("div"); d2.id = "bg-fx-layer";
+        const d3 = document.createElement("div"); d3.id = "bg-vignette";
+        const d4 = document.createElement("div"); d4.id = "bg-orbs";
+        const count = 20;
+        for (let i = 0; i < count; i++) {
+          const orb = document.createElement("span");
+          orb.className = "bg-orb";
+          const size = (2 + (i % 4) * 1.4).toFixed(1);
+          const left = ((i * 37) % 98) + 1;
+          const dur = 18 + (i % 7) * 5;
+          const delay = -((i * 4.3) % dur);
+          const op = (0.14 + (i % 4) * 0.06).toFixed(2);
+          orb.style.width = size + "px";
+          orb.style.height = size + "px";
+          orb.style.left = left + "%";
+          orb.style.opacity = op;
+          orb.style.animationDuration = dur + "s";
+          orb.style.animationDelay = delay + "s";
+          d4.appendChild(orb);
+        }
+        document.body.prepend(d4);
+        document.body.prepend(d3);
+        document.body.prepend(d2);
+        document.body.prepend(d1);
+      }
+    }
+    function applyBgState(curView) {
+      ensureBgLayers();
+      const cfg = loadBgCfg();
+      document.body.setAttribute("data-view", curView || "");
+      let bKind = "standard";
+      if (typeof BANNERS !== "undefined" && typeof activeBanner !== "undefined" && BANNERS[activeBanner]) {
+        const bn = BANNERS[activeBanner];
+        const txt = ((bn.id || "") + " " + (bn.name || "")).toLowerCase();
+        if (txt.includes("exclusive") || txt.includes("thiên giới")) bKind = "exclusive";
+        else if (bn.limited || txt.includes("thời hạn") || txt.includes("limited")) bKind = "limited";
+      }
+      document.body.setAttribute("data-banner-kind", bKind);
+      document.body.setAttribute("data-bg-orbs", cfg.orbs ? "on" : "off");
+      document.documentElement.style.setProperty("--custom-bg-dim", String(cfg.dim));
+
+      const layer = document.getElementById("bg-custom-layer");
+      const savedImg = loadBgImg();
+      const activeUrl = savedImg || cfg.url || "";
+      const showCustom = activeUrl && (cfg.scope === "all" || (cfg.scope === "profile" && curView === "Hồ sơ"));
+      if (showCustom) {
+        const trimmed = String(activeUrl).trim();
+        const isDataOrHttp = /^(data:image\/|https?:\/\/|\.\/|\/)/i.test(trimmed);
+        const normalizedUrl = isDataOrHttp ? trimmed : ("images/" + trimmed.replace(/^images\//i, ""));
+        const safeUrl = normalizedUrl.replace(/"/g, '%22');
+        layer.style.backgroundImage = `url("${safeUrl}")`;
+        document.documentElement.style.setProperty("--custom-bg-image", `url("${safeUrl}")`);
+        layer.classList.add("has-bg");
+        document.body.classList.add("has-custom-bg");
+      } else {
+        layer.style.backgroundImage = "none";
+        layer.classList.remove("has-bg");
+        document.body.classList.remove("has-custom-bg");
+      }
+    }
+    function mountBgSettings(appEl) {
+      if (!appEl || appEl.querySelector(".bg-settings-box")) return;
+      const cfg = loadBgCfg();
+      const box = document.createElement("div");
+      box.className = "bg-settings-box";
+      box.innerHTML = `
+        <h3 style="margin:0;font-size:15px;">Ảnh nền & Hiệu ứng nền</h3>
+        <div class="bg-settings-row">
+          <input type="text" id="bg-url-inp" placeholder="Đường dẫn ảnh (vd: images/bg-profile.webp hoặc https://...)" value="${(cfg.url || "").replace(/"/g, "&quot;")}" />
+          <button type="button" id="bg-url-save" class="btn">Lưu nền</button>
+          <button type="button" id="bg-url-clear" class="btn ghost">Xóa nền</button>
+        </div>
+        <div class="bg-settings-row">
+          <label class="bg-upload-btn" for="bg-file-inp" title="Mở kho ảnh hoặc chọn file từ máy">
+            <input type="file" id="bg-file-inp" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none" />
+            <span>📁 Upload từ kho ảnh / file</span>
+          </label>
+          <span id="bg-file-status"></span>
+          <label style="font-size:13px;">
+            Phạm vi:
+            <select id="bg-scope-sel" style="background:#090616;color:#f8fafc;border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:4px 8px;">
+              <option value="all" ${cfg.scope === "all" ? "selected" : ""}>Toàn trang</option>
+              <option value="profile" ${cfg.scope === "profile" ? "selected" : ""}>Chỉ tab Hồ sơ</option>
+            </select>
+          </label>
+          <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="bg-orbs-chk" ${cfg.orbs ? "checked" : ""} /> Đốm sáng trôi chậm
+          </label>
+        </div>
+        <div class="bg-settings-row">
+          <span style="font-size:13px;min-width:90px;">Độ tối phủ: <b id="bg-dim-val">${Math.round(cfg.dim * 100)}%</b></span>
+          <input type="range" id="bg-dim-rng" min="0.2" max="0.92" step="0.02" value="${cfg.dim}" />
+        </div>
+      `;
+      appEl.appendChild(box);
+
+      box.querySelector("#bg-url-save").addEventListener("click", () => {
+        const c = loadBgCfg();
+        const raw = (box.querySelector("#bg-url-inp").value || "").trim();
+        c.url = raw;
+        saveBgCfg(c);
+        applyBgState(view);
+        const st = box.querySelector("#bg-file-status");
+        if (!raw) {
+          if (st) st.textContent = "Đã xóa ảnh nền.";
+          return;
+        }
+        const testUrl = /^(data:image\/|https?:\/\/|\.\/|\/)/i.test(raw) ? raw : ("images/" + raw.replace(/^images\//i, ""));
+        const img = new Image();
+        img.onload = () => { if (st) st.textContent = "Đã áp dụng: " + testUrl; };
+        img.onerror = () => { if (st) st.textContent = "Không tải được ảnh: " + testUrl + " (hãy dùng Upload từ kho ảnh / file)"; };
+        img.src = testUrl;
+      });
+      box.querySelector("#bg-url-clear").addEventListener("click", () => {
+        const c = loadBgCfg();
+        c.url = "";
+        saveBgImg("");
+        box.querySelector("#bg-url-inp").value = "";
+        const st = box.querySelector("#bg-file-status");
+        if (st) st.textContent = "Đã xóa ảnh nền.";
+        saveBgCfg(c);
+        applyBgState(view);
+      });
+      box.querySelector("#bg-file-inp").addEventListener("change", (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (f) setBgFile(f);
+      });
+      box.querySelector("#bg-scope-sel").addEventListener("change", (ev) => {
+        const c = loadBgCfg();
+        c.scope = ev.target.value;
+        saveBgCfg(c);
+        applyBgState(view);
+      });
+      box.querySelector("#bg-orbs-chk").addEventListener("change", (ev) => {
+        const c = loadBgCfg();
+        c.orbs = ev.target.checked;
+        saveBgCfg(c);
+        applyBgState(view);
+      });
+      box.querySelector("#bg-dim-rng").addEventListener("input", (ev) => {
+        const val = parseFloat(ev.target.value);
+        box.querySelector("#bg-dim-val").textContent = Math.round(val * 100) + "%";
+        const c = loadBgCfg();
+        c.dim = val;
+        saveBgCfg(c);
+        applyBgState(view);
+      });
+    }
+
+  
+    // === v11: Đếm ngược Luck Boost (Thuốc may mắn) realtime & tự tắt buff khi hết giờ ===
+    let _luckWasActive = false;
+    function formatPotionRemaining(msLeft) {
+      const totalSec = Math.max(0, Math.ceil(msLeft / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return mins > 0
+        ? `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
+        : `${secs}s`;
+    }
+    function tickLuckBoostHud() {
+      if (typeof S === "undefined" || !S) return;
+      const potionEnd = Number(S.potion) || 0;
+      const msLeft = Math.max(0, potionEnd - Date.now());
+      const active = msLeft > 0;
+      const chip = document.getElementById("hud-luck-chip");
+      if (chip) {
+        const curLuck = (typeof luck === "function") ? luck() : ((S.level || 1) - 1 + (active ? ((CFG && CFG.potion && ((CFG && CFG.potion && CFG.potion.luck) || 50)) || 0) : 0));
+        chip.innerHTML = `🍀 +${curLuck}%${active ? ` (${formatPotionRemaining(msLeft)})` : ""}`;
+      }
+      if (_luckWasActive && !active) {
+        _luckWasActive = false;
+        if (typeof draw === "function") draw();
+      } else if (active) {
+        _luckWasActive = true;
+      }
+    }
+    setInterval(tickLuckBoostHud, 1000);
+
+  
+    // === v13: Upload ảnh nền giống hệt cơ chế ảnh đại diện (resize/nén canvas -> lưu localStorage riêng) ===
+    const BG_IMG_KEY = "gacha_v33_bg_img";
+    function loadBgImg() {
+      try { return localStorage.getItem(BG_IMG_KEY) || ""; } catch (e) { return ""; }
+    }
+    function saveBgImg(dataUrl) {
+      try {
+        if (!dataUrl) localStorage.removeItem(BG_IMG_KEY);
+        else localStorage.setItem(BG_IMG_KEY, dataUrl);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function setBgFile(f) {
+      if (!f) return;
+      const img = new Image();
+      const objUrl = URL.createObjectURL(f);
+      img.onload = () => {
+        const maxW = 1600, maxH = 1000;
+        let w = img.width, h = img.height;
+        const ratio = Math.min(1, maxW / w, maxH / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        let compressed = c.toDataURL("image/jpeg", 0.72);
+        if (compressed.length > 1800000) {
+          compressed = c.toDataURL("image/jpeg", 0.55);
+        }
+        URL.revokeObjectURL(objUrl);
+
+        if (saveBgImg(compressed)) {
+          const cfg = loadBgCfg();
+          cfg.url = "";
+          saveBgCfg(cfg);
+          const inp = document.getElementById("bg-url-inp");
+          if (inp) inp.value = "";
+          const st = document.getElementById("bg-file-status");
+          if (st) st.textContent = "Đã lưu ảnh nền: " + f.name;
+          applyBgState(view);
+        } else {
+          const st = document.getElementById("bg-file-status");
+          if (st) st.textContent = "Bộ nhớ trình duyệt đã đầy, hãy chọn ảnh nhẹ hơn.";
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        const st = document.getElementById("bg-file-status");
+        if (st) st.textContent = "Không đọc được file ảnh này.";
+      };
+      img.src = objUrl;
+    }
+
+  
+    // === v14: Lưu tên hiển thị (displayName) riêng theo tài khoản để không bị mất/về mặc định sau cập nhật ===
+    const DISP_PREFIX = "gacha_disp:";
+    function loadDispName(u) {
+      if (!u) return "";
+      try { return String(localStorage.getItem(DISP_PREFIX + u) || "").trim().slice(0, 24); } catch (e) { return ""; }
+    }
+    function saveDispName(u, val) {
+      if (!u) return;
+      try {
+        const clean = String(val || "").trim().slice(0, 24);
+        if (clean) localStorage.setItem(DISP_PREFIX + u, clean);
+        else localStorage.removeItem(DISP_PREFIX + u);
+      } catch (e) {}
+    }
+
+  
+    // === v16: Tìm kiếm, lọc nhóm/bậc/sở hữu & sắp xếp cho Danh sách (giữ focus khi gõ) ===
+    let dexState = { q: "", series: "ALL", rarity: "ALL", own: "ALL", sort: "default", flat: false };
+    const RAR_ORDER = { "UR": 5, "SSR+": 4, "SSR": 3, "SR": 2, "R": 1 };
+    function stripDiacritics(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    }
+    function renderDexListHtml(curView) {
+      const allSeries = [...new Set(CHARS.map(c => c.series).filter(Boolean))];
+      const rarities = ["UR", "SSR+", "SSR", "SR", "R"];
+      let pool = CHARS.filter(c => curView === "Danh sách" || (S && S.own && S.own[c.id]));
+      const totalBase = pool.length;
+
+      if (dexState.series !== "ALL") pool = pool.filter(c => c.series === dexState.series);
+      if (dexState.rarity !== "ALL") pool = pool.filter(c => c.rarity === dexState.rarity);
+      if (dexState.own === "owned") pool = pool.filter(c => S && S.own && S.own[c.id]);
+      if (dexState.own === "missing") pool = pool.filter(c => !(S && S.own && S.own[c.id]));
+
+      const qNorm = stripDiacritics(dexState.q.trim());
+      if (qNorm) {
+        pool = pool.filter(c =>
+          stripDiacritics(c.name).includes(qNorm) ||
+          stripDiacritics(c.id).includes(qNorm) ||
+          stripDiacritics(c.series).includes(qNorm)
+        );
+      }
+
+      const cmpName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "vi");
+      const cmpOwn = (a, b) => ((S && S.own && S.own[b.id]) || 0) - ((S && S.own && S.own[a.id]) || 0);
+      const cmpRar = (a, b) => (RAR_ORDER[b.rarity] || 0) - (RAR_ORDER[a.rarity] || 0);
+
+      let sorted = [...pool];
+      if (dexState.sort === "name-asc") sorted.sort(cmpName);
+      else if (dexState.sort === "name-desc") sorted.sort((a, b) => cmpName(b, a));
+      else if (dexState.sort === "own-desc") sorted.sort((a, b) => cmpOwn(a, b) || cmpName(a, b));
+      else if (dexState.sort === "own-asc") sorted.sort((a, b) => cmpOwn(b, a) || cmpName(a, b));
+      else if (dexState.sort === "rar-desc") sorted.sort((a, b) => cmpRar(a, b) || cmpName(a, b));
+
+      const toolbar = `
+        <div class="dex-toolbar" id="dex-toolbar">
+          <input type="search" id="dex-q" placeholder="Tìm tên nhân vật, ID hoặc nhóm..." value="${escHtml(dexState.q)}" oninput="onDexChange('q', this.value)">
+          <select id="dex-series" onchange="onDexChange('series', this.value)">
+            <option value="ALL" ${dexState.series === "ALL" ? "selected" : ""}>Tất cả nhóm</option>
+            ${allSeries.map(s => `<option value="${escHtml(s)}" ${dexState.series === s ? "selected" : ""}>${escHtml(s)}</option>`).join("")}
+          </select>
+          <select id="dex-rarity" onchange="onDexChange('rarity', this.value)">
+            <option value="ALL" ${dexState.rarity === "ALL" ? "selected" : ""}>Tất cả bậc</option>
+            ${rarities.map(r => `<option value="${r}" ${dexState.rarity === r ? "selected" : ""}>${r}</option>`).join("")}
+          </select>
+          <select id="dex-own" onchange="onDexChange('own', this.value)">
+            <option value="ALL" ${dexState.own === "ALL" ? "selected" : ""}>Tất cả trạng thái</option>
+            <option value="owned" ${dexState.own === "owned" ? "selected" : ""}>Đã có</option>
+            <option value="missing" ${dexState.own === "missing" ? "selected" : ""}>Chưa có</option>
+          </select>
+          <select id="dex-sort" onchange="onDexChange('sort', this.value)">
+            <option value="default" ${dexState.sort === "default" ? "selected" : ""}>Mặc định</option>
+            <option value="name-asc" ${dexState.sort === "name-asc" ? "selected" : ""}>Tên A → Z</option>
+            <option value="name-desc" ${dexState.sort === "name-desc" ? "selected" : ""}>Tên Z → A</option>
+            <option value="own-desc" ${dexState.sort === "own-desc" ? "selected" : ""}>Số lượng: Cao → Thấp</option>
+            <option value="own-asc" ${dexState.sort === "own-asc" ? "selected" : ""}>Số lượng: Thấp → Cao</option>
+            <option value="rar-desc" ${dexState.sort === "rar-desc" ? "selected" : ""}>Bậc: UR → R</option>
+          </select>
+          <button type="button" class="ghost-btn" onclick="resetDexFilters()">Đặt lại</button>
+          <div class="dex-meta">
+            <span>Hiển thị <b>${sorted.length}</b> / ${totalBase} nhân vật</span>
+            <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+              <input type="checkbox" ${dexState.flat ? "checked" : ""} onchange="onDexChange('flat', this.checked)"> Gộp 1 lưới khi lọc/xếp
+            </label>
+          </div>
+        </div>
+      `;
+
+      let bodyHtml = "";
+      if (!sorted.length) {
+        bodyHtml = `<div class="panel" style="text-align:center;color:#bdb4ee">Không có nhân vật nào khớp bộ lọc.</div>`;
+      } else if (dexState.flat || (dexState.sort !== "default" && dexState.series === "ALL")) {
+        bodyHtml = `<div class="series-group"><div class="grid">${sorted.map(c => card(c)).join("")}</div></div>`;
+      } else {
+        const seriesList = dexState.series === "ALL" ? allSeries : [dexState.series];
+        bodyHtml = seriesList.map(s => {
+          const items = sorted.filter(c => c.series === s);
+          if (!items.length) return "";
+          return `<div class="series-group"><h3>${escHtml(s)}</h3><div class="grid">${items.map(c => card(c)).join("")}</div></div>`;
+        }).join("");
+      }
+      return toolbar + bodyHtml;
+    }
+    function onDexChange(key, val) {
+      dexState[key] = val;
+      const host = document.getElementById("dex-host");
+      if (!host) { draw(); return; }
+      const qEl = document.getElementById("dex-q");
+      const wasFocused = qEl && document.activeElement === qEl;
+      const selStart = wasFocused ? qEl.selectionStart : null;
+      const selEnd = wasFocused ? qEl.selectionEnd : null;
+      host.innerHTML = renderDexListHtml(view);
+      if (wasFocused) {
+        const nextQ = document.getElementById("dex-q");
+        if (nextQ) {
+          nextQ.focus();
+          if (selStart !== null && selEnd !== null) nextQ.setSelectionRange(selStart, selEnd);
+        }
+      }
+    }
+    function resetDexFilters() {
+      dexState = { q: "", series: "ALL", rarity: "ALL", own: "ALL", sort: "default", flat: false };
+      const host = document.getElementById("dex-host");
+      if (host) host.innerHTML = renderDexListHtml(view);
+      else draw();
+    }
+
+  
+    // === v23: Hệ thống Skin cho thẻ (Túi đồ, Danh sách, Hồ sơ) ===
+    let asideTab = "info";
+    function getEquippedSkinId(c) {
+      if (!c || !S || !(S.own && S.own[c.id])) return "";
+      const eq = (S.equipSkin && S.equipSkin[c.id]) || "";
+      if (!eq) return "";
+      const ownsSkin = !!(S.skins && S.skins[eq]);
+      const valid = Array.isArray(c.skins) && c.skins.some(sk => sk.id === eq);
+      return (ownsSkin && valid) ? eq : "";
+    }
+    function getCharArtSrc(c, opts = {}) {
+      if (!c) return "";
+      if (!opts.ignoreSkin) {
+        const sk = getEquippedSkinId(c);
+        if (sk) return `skins/${sk}.png`;
+      }
+      return `images/${c.id}.png`;
+    }
+    function nextSkinImg(el, skinId, fallbackCharId) {
+      const step = +(el.dataset.sstep || 0);
+      if (step === 0) {
+        el.dataset.sstep = 1;
+        el.src = `skins/${skinId}.webp`;
+      } else if (step === 1) {
+        el.dataset.sstep = 2;
+        el.src = `skins/${skinId}.jpg`;
+      } else {
+        el.dataset.sstep = 3;
+        if (fallbackCharId) {
+          el.dataset.step = 0;
+          el.src = `images/${fallbackCharId}.png`;
+          el.onerror = () => nextImg(el, fallbackCharId, false);
+        }
+      }
+    }
+    function equipCharSkin(charId, skinId) {
+      const c = CHARS.find(x => x.id === charId);
+      if (!c || !(S.own && S.own[charId])) return;
+      if (!S.equipSkin) S.equipSkin = {};
+      if (!skinId) {
+        delete S.equipSkin[charId];
+        msg = `Đã đổi ${c.name} về art mặc định.`;
+      } else {
+        if (!(S.skins && S.skins[skinId])) {
+          msg = "Bạn chưa sở hữu skin này.";
+          draw();
+          return;
+        }
+        S.equipSkin[charId] = skinId;
+        const skObj = (c.skins || []).find(s => s.id === skinId);
+        msg = `Đã mặc skin "${skObj ? skObj.name : skinId}" cho ${c.name}.`;
+      }
+      if (typeof save === "function") save();
+      draw();
+    }
+    function renderSkinTabHtml(c) {
+      const list = Array.isArray(c.skins) ? c.skins : [];
+      const curSkin = getEquippedSkinId(c);
+      const ownedSkins = S.skins || {};
+      const defaultTile = `
+        <div class="skin-tile ${!curSkin ? "active" : ""}" onclick="equipCharSkin('${c.id}', '')">
+          ${!curSkin ? `<span class="skin-tile-badge">Đang dùng</span>` : ""}
+          <img src="images/${c.id}.png" alt="${escHtml(c.name)}" onerror="nextImg(this,'${c.id}')">
+          <div class="skin-tile-name">Mặc định</div>
+        </div>
+      `;
+      const skinTiles = list.map(sk => {
+        const has = !!ownedSkins[sk.id];
+        const isEq = curSkin === sk.id;
+        return `
+          <div class="skin-tile ${isEq ? "active" : ""} ${has ? "" : "locked"}" ${has ? `onclick="equipCharSkin('${c.id}', '${sk.id}')"` : ""}>
+            ${isEq ? `<span class="skin-tile-badge">Đang dùng</span>` : (!has ? `<span class="skin-tile-badge">Chưa có</span>` : "")}
+            <img src="skins/${sk.id}.png" alt="${escHtml(sk.name || sk.id)}" onerror="nextSkinImg(this,'${sk.id}','${c.id}')">
+            <div class="skin-tile-name">${escHtml(sk.name || sk.id)}</div>
+          </div>
+        `;
+      }).join("");
+      return `
+        <div class="skin-grid">${defaultTile}${skinTiles}</div>
+      `;
+    }
+
+  
+    // === v27: Cửa hàng 3 tab + Trang phục (price / salePrice) + Modal xác nhận ngang ===
+    var shopTab = window.shopTab || "res";
+    var pendingSkinBuy = window.pendingSkinBuy || null;
+    window.shopTab = shopTab;
+    window.pendingSkinBuy = pendingSkinBuy;
+    function getSkinPriceInfo(sk) {
+      const base = Math.max(0, Number(sk && sk.price != null ? sk.price : 5000) || 5000);
+      const rawSale = (sk && sk.salePrice != null && sk.salePrice !== "") ? Number(sk.salePrice) : NaN;
+      const isSale = Number.isFinite(rawSale) && rawSale > 0 && rawSale < base;
+      return { base, finalPrice: isSale ? rawSale : base, isSale };
+    }
+    function getAllOutfits() {
+      const list = [];
+      (CHARS || []).forEach(c => {
+        if (!Array.isArray(c.skins)) return;
+        c.skins.forEach(sk => {
+          if (!sk || !sk.id) return;
+          list.push({ char: c, skin: sk, info: getSkinPriceInfo(sk) });
+        });
+      });
+      return list;
+    }
+    function openSkinBuyModal(charId, skinId) {
+      const c = (CHARS || []).find(x => x.id === charId);
+      const sk = c && Array.isArray(c.skins) ? c.skins.find(s => s.id === skinId) : null;
+      if (!c || !sk || (S.skins && S.skins[sk.id])) return;
+      pendingSkinBuy = { charId: c.id, skinId: sk.id };
+      draw();
+    }
+    function closeSkinBuyModal() { pendingSkinBuy = null; draw(); }
+    function confirmSkinBuy() {
+      if (!pendingSkinBuy) return;
+      const { charId, skinId } = pendingSkinBuy;
+      const c = (CHARS || []).find(x => x.id === charId);
+      const sk = c && Array.isArray(c.skins) ? c.skins.find(s => s.id === skinId) : null;
+      pendingSkinBuy = null;
+      if (!c || !sk || (S.skins && S.skins[sk.id])) return draw();
+      const { finalPrice } = getSkinPriceInfo(sk);
+      if ((S.coins || 0) < finalPrice) {
+        msg = `Không đủ xu để mua trang phục "${sk.name || sk.id}" (cần ${finalPrice.toLocaleString("vi-VN")} xu).`;
+        return draw();
+      }
+      S.coins -= finalPrice;
+      if (!S.skins) S.skins = {};
+      S.skins[sk.id] = true;
+      msg = `Đã mua trang phục "${sk.name || sk.id}" cho ${c.name}!`;
+      if (typeof save === "function") save();
+      draw();
+    }
+    function renderSkinPriceHtml(sk) {
+      const { base, finalPrice, isSale } = getSkinPriceInfo(sk);
+      if (isSale) {
+        return `<div class="outfit-price-row"><span class="outfit-price">${finalPrice.toLocaleString("vi-VN")} xu</span><span class="outfit-price-orig">${base.toLocaleString("vi-VN")} xu</span></div>`;
+      }
+      return `<div class="outfit-price-row"><span class="outfit-price">${base.toLocaleString("vi-VN")} xu</span></div>`;
+    }
+    function renderOutfitModalHtml() {
+      if (!pendingSkinBuy) return "";
+      const c = (CHARS || []).find(x => x.id === pendingSkinBuy.charId);
+      const sk = c && Array.isArray(c.skins) ? c.skins.find(s => s.id === pendingSkinBuy.skinId) : null;
+      if (!c || !sk) return "";
+      const { base, finalPrice, isSale } = getSkinPriceInfo(sk);
+      const priceText = isSale
+        ? `<b style="color:#ffd36b">${finalPrice.toLocaleString("vi-VN")} xu</b> <span style="text-decoration:line-through;color:#94a3b8;font-size:12px">${base.toLocaleString("vi-VN")} xu</span>`
+        : `<b style="color:#ffd36b">${base.toLocaleString("vi-VN")} xu</b>`;
+      return `
+        <div class="outfit-modal-backdrop" onclick="if(event.target===this)closeSkinBuyModal()">
+          <div class="outfit-modal-bar">
+            <img class="outfit-modal-thumb" src="skins/${escHtml(sk.id)}.png" alt="${escHtml(sk.name || sk.id)}" onerror="nextSkinImg(this,'${escHtml(sk.id)}','${escHtml(c.id)}')">
+            <div class="outfit-modal-info">
+              <p class="outfit-modal-q">Bạn có muốn mua trang phục này không?</p>
+              <p class="outfit-modal-sub"><b>${escHtml(sk.name || sk.id)}</b> · Nhân vật: <b>${escHtml(c.name)}</b> · Giá: ${priceText} (Đang có: ${(S.coins || 0).toLocaleString("vi-VN")} xu)</p>
+            </div>
+            <div class="outfit-modal-actions">
+              <button type="button" class="outfit-btn-cancel" onclick="closeSkinBuyModal()">Hủy</button>
+              <button type="button" class="outfit-btn-confirm" onclick="confirmSkinBuy()">Xác nhận</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+  
+    // === v38: Tách renderShopViewHtml() an toàn, đồng bộ public & admin ===
+    function renderShopViewHtml() {
+      try {
+        if (typeof ensureShardState === "function") ensureShardState();
+        const curShopTab = (window.shopTab === "outfit" || shopTab === "outfit") ? "outfit" : "res";
+        window.shopTab = shopTab = curShopTab;
+        const costs = (CFG && CFG.shardCosts) || { ssrSr_R: 10, ssrSr_SR: 30, ssr_SSR: 10, sp_UR: 25 };
+        const outfits = typeof getAllOutfits === "function" ? getAllOutfits() : [];
+        const ownedSkins = (S && S.skins) || {};
+        const charsArr = Array.isArray(CHARS) ? CHARS : [];
+        const normPool = charsArr.filter(c => c.rarity === "R" || c.rarity === "SR");
+        const ssrPool = charsArr.filter(c => c.rarity === "SSR");
+        const spPool = charsArr.filter(c => c.rarity === "SSR+" || c.rarity === "UR");
+        const _srId = (typeof pickSRCharId !== 'undefined') ? pickSRCharId : '';
+        const curNorm = normPool.find(c => c.id === _srId) || normPool[0];
+        const needNorm = curNorm && curNorm.rarity === "SR" ? costs.ssrSr_SR : costs.ssrSr_R;
+        const _sId = (typeof pickSCharId !== 'undefined') ? pickSCharId : '';
+        const curSSR = ssrPool.find(c => c.id === _sId) || ssrPool[0];
+        if (typeof window.pickSPCharId === 'undefined') window.pickSPCharId = (typeof pickSPCharId !== 'undefined' ? pickSPCharId : '');
+        const curSP = spPool.find(c => c.id === window.pickSPCharId) || spPool[0];
+        const potLuck = (CFG && CFG.potion && CFG.potion.luck) || 50;
+        const potPrice = (CFG && CFG.potion && CFG.potion.price) || 5000;
+        const potMin = (CFG && CFG.potion && CFG.potion.minutes) || 10;
+        const nShards = (S && S.shards && S.shards.normal) || 0;
+        const hShards = (S && S.shards && S.shards.high) || 0;
+        const buyList = typeof buying === "function" ? buying() : [];
+        const shopMins = (CFG && CFG.shopMinutes) || 30;
+        const remMins = shopMins - (Math.floor(Date.now() / 6e4) % shopMins);
+
+        const resRowsHtml = buyList.map(n => {
+          const cnt = (S && S.res && S.res[n]) || 0;
+          const pr = typeof price === "function" ? price(n) : 0;
+          return `<div class="item"><span><b>${escHtml(n)}</b><br>Có ${cnt}, giá ${pr}</span>${btn("Bán hết", `sell('${escHtml(n)}')`, !cnt)}</div>`;
+        }).join("");
+
+        const outfitsHtml = outfits.length ? `
+          <div class="outfit-grid">
+            ${outfits.map(({ char: c, skin: sk }) => {
+              const isOwned = !!ownedSkins[sk.id];
+              return `
+                <div class="outfit-card ${isOwned ? "owned" : ""}" ${!isOwned ? `onclick="openSkinBuyModal('${escHtml(c.id)}','${escHtml(sk.id)}')"` : ""}>
+                  <div class="outfit-art-wrap">
+                    <img src="skins/${escHtml(sk.id)}.png" alt="${escHtml(sk.name || sk.id)}" onerror="nextSkinImg(this,'${escHtml(sk.id)}','${escHtml(c.id)}')">
+                    ${isOwned ? `<div class="outfit-owned-overlay">Đã mua</div>` : ""}
+                  </div>
+                  <div class="outfit-meta">
+                    <span class="outfit-char">${escHtml(c.name)}</span>
+                    <span class="outfit-name">${escHtml(sk.name || sk.id)}</span>
+                    ${isOwned ? `<div class="outfit-price-row"><span class="outfit-price-orig" style="text-decoration:none">Đã mua</span></div>` : renderSkinPriceHtml(sk)}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `<p style="color:#94a3b8">Chưa có trang phục nào được khai báo trong data.json.</p>`;
+
+        const itemsPanelHtml = curShopTab === "res" ? `
+          <div class="panel">
+            ${window.chestReward ? `
+              <div class="chest-reward-card">
+                <img class="chest-reward-thumb" src="images/${escHtml(window.chestReward.charId)}.png" alt="${escHtml(window.chestReward.name)}" onerror="nextImg(this,'${escHtml(window.chestReward.charId)}')">
+                <div class="chest-reward-meta">
+                  <div class="chest-reward-title">Đã đổi thẻ (${escHtml(window.chestReward.name)})</div>
+                  <div class="chest-reward-sub">Bậc ${escHtml(window.chestReward.rarity)} · Đã thêm vào kho nhân vật.</div>
+                </div>
+                <button type="button" class="ghost-btn" onclick="window.chestReward=null;draw()">Đóng</button>
+              </div>` : ""}
+            <h3 style="margin:0 0 12px">Vật phẩm</h3>
+            <div class="shop-item-box">
+              <div class="shop-item-card">
+                <div class="shop-item-info">
+                  <span class="shop-item-title">🧪 Thuốc may mắn +${potLuck}%</span>
+                  <span class="shop-item-desc">Hiệu lực ${potMin} phút · Giá ${potPrice.toLocaleString("vi-VN")} xu</span>
+                </div>
+                <div class="shop-item-controls">
+                  ${btn(`Mua (${potPrice.toLocaleString("vi-VN")} xu)`, "potion()", (S.coins || 0) < potPrice)}
+                </div>
+              </div>
+              <div class="shop-item-card">
+                <div class="shop-item-info">
+                  <span class="shop-item-title">🧩 Rương S→SR</span>
+                  <span class="shop-item-desc">Mảnh thường hiện có: <b>${nShards}</b> · Cần ${needNorm} mảnh</span>
+                </div>
+                <div class="shop-item-controls">
+                  <select aria-label="Chọn nhân vật S/SR" onchange="pickSRCharId=this.value;draw()">
+                    ${normPool.map(c => `<option value="${escHtml(c.id)}" ${c.id === (curNorm && curNorm.id) ? "selected" : ""}>${escHtml(c.name)} (${escHtml(c.rarity)})</option>`).join("")}
+                  </select>
+                  ${btn(`Đổi (${needNorm} mảnh)`, "redeemNormalBox()", nShards < needNorm)}
+                </div>
+              </div>
+              <div class="shop-item-card">
+                <div class="shop-item-info">
+                  <span class="shop-item-title">💠 Rương SSR</span>
+                  <span class="shop-item-desc">Mảnh cao cấp hiện có: <b>${hShards}</b> · Cần ${costs.ssr_SSR} mảnh</span>
+                </div>
+                <div class="shop-item-controls">
+                  <select aria-label="Chọn nhân vật SSR" onchange="pickSCharId=this.value;draw()">
+                    ${ssrPool.map(c => `<option value="${escHtml(c.id)}" ${c.id === (curSSR && curSSR.id) ? "selected" : ""}>${escHtml(c.name)} (SSR)</option>`).join("")}
+                  </select>
+                  ${btn(`Đổi (${costs.ssr_SSR} mảnh)`, "redeemHighSsrBox()", hShards < costs.ssr_SSR)}
+                </div>
+              </div>
+              
+            </div>
+          </div>` : "";
+
+        return `
+          <div class="panel">
+            <div class="shop-tabs">
+              <button type="button" class="shop-tab-btn ${curShopTab === "res" ? "active" : ""}" onclick="window.shopTab=shopTab='res';draw()">Bán tài nguyên</button>
+              <button type="button" class="shop-tab-btn ${curShopTab === "outfit" ? "active" : ""}" onclick="window.shopTab=shopTab='outfit';draw()">Trang phục</button>
+            </div>
+            ${curShopTab === "res" ? `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <h3 style="margin:0">Bán tài nguyên (đổi sau ${remMins} phút)</h3>
+                ${btn("Bán nhanh tất cả đang thu mua", "sellAllBuying()", !buyList.some(n => S && S.res && S.res[n]))}
+              </div>
+              ${resRowsHtml}
+            ` : outfitsHtml}
+          </div>
+          ${itemsPanelHtml}`;
+      } catch (err) {
+        console.error("renderShopViewHtml error:", err);
+        return `<div class="panel"><h3>Cửa hàng</h3><p style="color:#fca5a5">Không tải được dữ liệu Cửa hàng (${escHtml(err && err.message || err)}).</p></div>`;
+      }
+    }
+
+  </script>
+</body>
+</html>

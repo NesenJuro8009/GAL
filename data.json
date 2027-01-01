@@ -1,0 +1,319 @@
+{
+  "build": "2026-12-31-v3.3-spec",
+  "cfg": {
+    "price": 1000,
+    "tap": 5,
+    "daily": 5000,
+    "dailyWeekday": 5000,
+    "dailyWeekend": 15000,
+    "pitySr": 100,
+    "pitySsr": 150,
+    "rates": {
+      "UR": 1e-07,
+      "SSR+": 0.05,
+      "SSR": 0.4,
+      "SR": 2.5,
+      "R": 7
+    },
+    "partDropMin": 2,
+    "partDropMax": 6,
+    "shopMinutes": 30,
+    "potion": {
+      "price": 5000,
+      "luck": 50,
+      "minutes": 10
+    },
+    "boxSPrice": 50000,
+    "boxSRPrice": 150000,
+    "shardDrop": {
+      "R": 1,
+      "SR": 3,
+      "SSR": 5,
+      "SSR+": 20,
+      "UR": 100
+    },
+    "shardCosts": {
+      "ssrSr_R": 10,
+      "ssrSr_SR": 30,
+      "ssr_SSR": 10
+    },
+    "bannerPricing": {
+      "standard": {
+        "x1": 1000,
+        "x10": 10000
+      },
+      "limited": {
+        "x1": 5000,
+        "x10": 50000
+      },
+      "exclusive": {
+        "x1": 15000,
+        "x10": 140000
+      }
+    },
+    "bannerPity": {
+      "standard": {
+        "sr": 100,
+        "ssr": 150
+      },
+      "limited": {
+        "ssr": 100,
+        "ssrPlus": 200
+      },
+      "exclusive": {
+        "ssrPlus": 180,
+        "ur": 500
+      }
+    },
+    "historyLimitPerBanner": 300
+  },
+  "res": [
+    [
+      "Đồng",
+      2
+    ],
+    [
+      "Sắt",
+      4
+    ],
+    [
+      "Bạc",
+      7
+    ],
+    [
+      "Vàng",
+      12
+    ],
+    [
+      "Bạch kim",
+      20
+    ],
+    [
+      "Lục bảo",
+      32
+    ],
+    [
+      "Lam ngọc",
+      50
+    ],
+    [
+      "Hồng ngọc",
+      75
+    ],
+    [
+      "Kim cương",
+      110
+    ],
+    [
+      "Pha lê",
+      160
+    ],
+    [
+      "Mythril",
+      240
+    ],
+    [
+      "Adamantite",
+      360
+    ],
+    [
+      "Hắc diện thạch",
+      550
+    ]
+  ],
+  "events": [
+    [
+      "Lì xì Tết",
+      "2027-02-01",
+      "2027-02-15",
+      200
+    ],
+    [
+      "Kẹo Giáng sinh",
+      "2026-12-20",
+      "2026-12-31",
+      150
+    ],
+    [
+      "Bí ngô Halloween",
+      "2027-10-20",
+      "2027-11-01",
+      150
+    ]
+  ],
+  "chars": [
+    {
+      "id": "linh",
+      "name": "Linh",
+      "series": "Phố Đèn",
+      "rarity": "SSR",
+      "lim": 0
+    },
+    {
+      "id": "khoa",
+      "name": "Khoa",
+      "series": "Phố Đèn",
+      "rarity": "SR",
+      "lim": 0
+    },
+    {
+      "id": "bi",
+      "name": "Bi",
+      "series": "Phố Đèn",
+      "rarity": "R",
+      "lim": 0
+    },
+    {
+      "id": "may",
+      "name": "Mây",
+      "series": "Phố Đèn",
+      "rarity": "R",
+      "lim": 0
+    },
+    {
+      "id": "aria",
+      "name": "Aria",
+      "series": "Sao Băng",
+      "rarity": "SSR",
+      "lim": 0
+    },
+    {
+      "id": "ren",
+      "name": "Ren",
+      "series": "Sao Băng",
+      "rarity": "SR",
+      "lim": 0
+    },
+    {
+      "id": "tom",
+      "name": "Tom",
+      "series": "Sao Băng",
+      "rarity": "R",
+      "lim": 0
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "series": "Sao Băng",
+      "rarity": "R",
+      "lim": 0
+    },
+    {
+      "id": "luna",
+      "name": "Luna",
+      "series": "Sao Băng",
+      "rarity": "SSR",
+      "lim": 1
+    },
+    {
+      "id": "hearthlorn",
+      "name": "Hearthlorn",
+      "series": "Sao Băng",
+      "rarity": "SR",
+      "lim": 0
+    },
+    {
+      "id": "solaris",
+      "name": "Solaris",
+      "series": "Thiên Giới",
+      "rarity": "SSR+",
+      "lim": 1
+    },
+    {
+      "id": "celestia",
+      "name": "Celestia",
+      "series": "Thiên Giới",
+      "rarity": "SSR+",
+      "lim": 1
+    },
+    {
+      "id": "astra",
+      "name": "Astra",
+      "series": "Thiên Giới",
+      "rarity": "SSR+",
+      "lim": 1
+    },
+    {
+      "id": "aetherion",
+      "name": "Aetherion",
+      "series": "Thiên Giới",
+      "rarity": "UR",
+      "lim": 1
+    },
+    {
+      "id": "hyacine",
+      "name": "Hyacine",
+      "series": "Honkai: Star Rail",
+      "rarity": "SR",
+      "lim": 0,
+      "skins": [
+        {
+          "id": "hyacine_warm_cotton_skies",
+          "name": "Warm Cotton Skies",
+          "price": 150000,
+          "salePrice": 50000
+        }
+      ]
+    }
+  ],
+  "banners": [
+    {
+      "id": "standard",
+      "type": "standard",
+      "name": "Banner thường",
+      "desc": "Chỉ tới SSR (tỉ lệ như cũ). Giá 1.000 / 10.000 xu.",
+      "from": "",
+      "to": "",
+      "up": [],
+      "rateUpSsr": [],
+      "featuredSsrPlus": [],
+      "featuredUr": []
+    },
+    {
+      "id": "limited-luna",
+      "type": "limited",
+      "name": "Banner có thời hạn · Ánh trăng Luna",
+      "desc": "Tăng tỉ lệ 2–3 SSR + 1 SSR+ chỉ định duy nhất. UR 0.0000001% (không pity).",
+      "from": "2026-12-30T00:00",
+      "to": "2027-01-20T23:59",
+      "up": [
+        "luna",
+        "aria",
+        "linh",
+        "solaris"
+      ],
+      "rateUpSsr": [
+        "luna",
+        "aria",
+        "linh"
+      ],
+      "featuredSsrPlus": [
+        "solaris"
+      ],
+      "featuredUr": []
+    },
+    {
+      "id": "exclusive-celestial",
+      "type": "exclusive",
+      "name": "Exclusive · Thiên Giới Tối Thượng",
+      "desc": "3 SSR+ chỉ định + UR chỉ định (0.0000001%). Pity SSR+ 180, UR 500.",
+      "from": "2026-12-30T00:00",
+      "to": "2027-02-15T23:59",
+      "up": [
+        "solaris",
+        "celestia",
+        "astra",
+        "aetherion"
+      ],
+      "rateUpSsr": [],
+      "featuredSsrPlus": [
+        "solaris",
+        "celestia",
+        "astra"
+      ],
+      "featuredUr": [
+        "aetherion"
+      ]
+    }
+  ]
+}
