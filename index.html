@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Gacha">
   <meta name="theme-color" content="#17123a">
   <link rel="manifest" href="./manifest.json">
-  <title>Gacha của tôi</title>
+  <title>Gacha and Learn</title>
   <style>
     :root {
       color-scheme: dark;
@@ -2112,6 +2112,220 @@
       background: #120d2e; color: #f8fafc; font-size: 13px; min-width: 170px;
     }
 
+  
+    /* === v44: Mở cổng đăng nhập (2 cánh) === */
+    #login-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    #login-gate-overlay .gate-door {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: #06040f;
+      border-color: rgba(255, 211, 107, 0.35);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+    #login-gate-overlay .gate-door.left {
+      left: 0;
+      border-right: 1px solid rgba(255, 211, 107, 0.45);
+    }
+    #login-gate-overlay .gate-door.right {
+      right: 0;
+      border-left: 1px solid rgba(255, 211, 107, 0.45);
+    }
+    #login-gate-overlay.open .gate-door.left {
+      transform: translateX(-100%);
+    }
+    #login-gate-overlay.open .gate-door.right {
+      transform: translateX(100%);
+    }
+    #login-gate-overlay .gate-welcome {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 22px 34px;
+      border-radius: 18px;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    #login-gate-overlay.has-bg .gate-welcome {
+      background: rgba(6, 4, 15, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 211, 107, 0.35);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+    #login-gate-overlay.open .gate-welcome {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+    #login-gate-overlay .gate-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffd36b;
+      text-shadow: 0 0 24px rgba(255, 211, 107, 0.55);
+      letter-spacing: 0.4px;
+    }
+    #login-gate-overlay .gate-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      opacity: 0.85;
+    }
+
+    /* === v44: Hiệu ứng Roll - Ngôi sao 4 cánh & Mở từng thẻ đen thui === */
+    #roll-fx-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: #06040f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #roll-fx-overlay .roll-skip-btn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 9600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #roll-fx-overlay .roll-skip-btn:hover {
+      background: rgba(255, 211, 107, 0.25);
+      border-color: #ffd36b;
+    }
+    .roll-star-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .roll-star-4 {
+      width: 110px;
+      height: 110px;
+      background: var(--star-c, #94a3b8);
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      filter: drop-shadow(0 0 28px var(--star-c, #94a3b8)) drop-shadow(0 0 58px var(--star-c, #94a3b8));
+      animation: star4Pulse 1.5s ease-out forwards;
+    }
+    @keyframes star4Pulse {
+      0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+      45% { transform: scale(1.18) rotate(0deg); opacity: 1; }
+      100% { transform: scale(1.45) rotate(12deg); opacity: 0.92; }
+    }
+    .roll-single-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .roll-progress-lbl {
+      font-size: 13px;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+    .roll-card-slot {
+      width: 196px;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .roll-card-black {
+      width: 186px;
+      height: 256px;
+      border-radius: 16px;
+      background: #050508;
+      border: 2px solid var(--card-rar-c, rgba(255, 255, 255, 0.2));
+      box-shadow:
+        0 0 22px var(--card-rar-c, rgba(255, 255, 255, 0.14)),
+        0 0 46px color-mix(in srgb, var(--card-rar-c, #94a3b8) 45%, transparent),
+        0 12px 32px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--card-rar-c, rgba(255, 255, 255, 0.35));
+      text-shadow: 0 0 16px var(--card-rar-c, transparent);
+      font-size: 42px;
+      font-weight: 800;
+      user-select: none;
+    }
+    .roll-card-boom {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      animation: cardBoomIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .roll-card-boom .card {
+      width: 186px;
+      max-width: 186px;
+      margin: 0 auto;
+    }
+    .roll-card-boom .card.PART {
+      background: linear-gradient(180deg, #27272a, #18181b);
+      border: 2px solid #71717a;
+      color: #e4e4e7;
+    }
+    @keyframes cardBoomIn {
+      0% { transform: scale(0.72); opacity: 0; filter: brightness(2.2); }
+      60% { transform: scale(1.06); opacity: 1; filter: brightness(1.3); }
+      100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+    }
+    .roll-next-btn {
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      background: linear-gradient(135deg, #ffd36b, #f59e0b);
+      color: #090616;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+    .roll-next-btn:hover {
+      filter: brightness(1.08);
+    }
+
+  
+    /* === v49: Nút Vào game ngay tại cổng chào mừng === */
+    #login-gate-overlay .gate-enter-btn {
+      margin-top: 16px;
+      padding: 10px 30px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      background: linear-gradient(135deg, #ffd36b, #f59e0b);
+      color: #090616;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    #login-gate-overlay .gate-enter-btn:hover {
+      transform: scale(1.04);
+      filter: brightness(1.08);
+    }
+
   </style>
 </head>
 <body>
@@ -2764,7 +2978,7 @@
     // Xuất file save JSON để sao lưu hoặc chuyển máy (iPhone/iPad)
     function exportSave() {
       const payload = {
-        app: "gacha-cua-toi",
+        app: "gacha-and-learn",
         version: 1,
         build: BUILD_VER,
         user,
@@ -2835,12 +3049,12 @@
         const prevName = $("name") ? $("name").value : "";
         $("app").innerHTML = `
           <div class="login-box">
-            <h1>Gacha của tôi</h1>
+            <h1>Gacha and Learn</h1>
             <p>Nhập tên và mật khẩu để tạo hoặc mở hồ sơ.</p>
             <div class="login-form">
               <input id="name" placeholder="Tên người chơi" value="${prevName.replace(/"/g, "&quot;")}">
               <input id="pass" type="password" placeholder="Mật khẩu">
-              ${btn("Vào game", "login()")}
+              ${btn("Đăng nhập", "login()")}
             </div>
             <div class="login-err">${msg}</div>
           </div>`;
@@ -4203,6 +4417,412 @@
         return `<div class="panel"><h3>Cửa hàng</h3><p style="color:#fca5a5">Không tải được dữ liệu Cửa hàng (${escHtml(err && err.message || err)}).</p></div>`;
       }
     }
+
+  
+    // === v44: Mở cổng đăng nhập 2 cánh + Roll ngôi sao 4 cánh & mở từng thẻ đen thui + Pity theo b.type + 50/50 -> 100% + Mảnh kèm 100% ===
+    const V44_SHARD_BONUS = { R: 2, SR: 5, SSR: 12, "SSR+": 25, UR: 60 };
+    const V44_RAR_COLOR = {
+      PART: "#94a3b8",
+      R: "#60a5fa",
+      SR: "#c084fc",
+      SSR: "#fbbf24",
+      "SSR+": "#fb7185",
+      UR: "#fde047"
+    };
+
+    function showLoginGate(displayName) {
+      const old = document.getElementById("login-gate-overlay");
+      if (old) old.remove();
+      const wrap = document.createElement("div");
+      wrap.id = "login-gate-overlay";
+
+      const cfg = (typeof loadBgCfg === "function") ? loadBgCfg() : {};
+      const savedImg = (typeof loadBgImg === "function") ? loadBgImg() : "";
+      const rawUrl = String(savedImg || (cfg && cfg.url) || "").trim();
+      let bgStyle = "";
+      if (rawUrl) {
+        const isDataOrHttp = /^(data:image\/|https?:\/\/|\.\/|\/)/i.test(rawUrl);
+        const normUrl = isDataOrHttp ? rawUrl : ("images/" + rawUrl.replace(/^images\//i, ""));
+        const safeUrl = normUrl.replace(/"/g, "%22");
+        bgStyle = `style="background-image:url(&quot;${safeUrl}&quot;);background-size:200% 100%;background-repeat:no-repeat;"`;
+        wrap.classList.add("has-bg");
+      }
+      const leftStyle = bgStyle ? bgStyle.replace(';"', ';background-position:left center;"') : "";
+      const rightStyle = bgStyle ? bgStyle.replace(';"', ';background-position:right center;"') : "";
+
+      wrap.innerHTML = `
+        <div class="gate-door left" ${leftStyle}></div>
+        <div class="gate-door right" ${rightStyle}></div>
+        <div class="gate-welcome">
+          <div class="gate-title">Chào mừng, ${escHtml(displayName || user || "Người chơi")}</div>
+          <div class="gate-sub">Nhấn nút bên dưới để vào game</div>
+          <button type="button" class="gate-enter-btn" id="gateEnterBtn">Vào game</button>
+        </div>
+      `;
+      let closed = false;
+      const closeGate = () => {
+        if (closed) return;
+        closed = true;
+        wrap.classList.add("open");
+        setTimeout(() => wrap.remove(), 880);
+      };
+      wrap.addEventListener("click", closeGate);
+      document.body.appendChild(wrap);
+      const enterBtn = wrap.querySelector("#gateEnterBtn");
+      if (enterBtn) {
+        enterBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeGate();
+        });
+      }
+    }
+
+    // Tự bọc login() để chạy hiệu ứng mở cổng 2 cánh khi đăng nhập thành công
+    const _v44OrigLogin = login;
+    login = async function() {
+      const prevUser = user;
+      await _v44OrigLogin();
+      if (user && user !== prevUser) {
+        showLoginGate(getDisplayName());
+      }
+    };
+
+    // Chuyển đổi pity cũ (lưu theo tên/id banner) sang khóa theo loại banner (b.type)
+    function migrateBannerPityToType() {
+      if (!S) return;
+      S.bannerPity = S.bannerPity || {};
+      const types = ["standard", "limited", "exclusive"];
+      types.forEach(t => {
+        if (!S.bannerPity[t] || typeof S.bannerPity[t] !== "object") {
+          S.bannerPity[t] = { sr: 0, ssr: 0, ssrPlus: 0, ur: 0 };
+        }
+      });
+      S.bannerGuarantee = S.bannerGuarantee || {
+        standard: {},
+        limited: { ssr: false, ssrPlus: false },
+        exclusive: { ssrPlus: false, ur: false }
+      };
+      Object.keys(S.bannerPity).forEach(k => {
+        if (types.includes(k)) return;
+        const val = S.bannerPity[k];
+        if (!val || typeof val !== "object") return;
+        let t = "standard";
+        const kl = k.toLowerCase();
+        if (kl.includes("exc") || kl.includes("đặc biệt") || kl.includes("thiên giới")) t = "exclusive";
+        else if (kl.includes("lim") || kl.includes("thời hạn") || kl.includes("rate")) t = "limited";
+        else {
+          const found = (BANNERS || []).find(b => b.id === k || b.name === k);
+          if (found && found.type) t = found.type;
+        }
+        const dst = S.bannerPity[t];
+        dst.sr = Math.max(dst.sr || 0, val.sr || 0);
+        dst.ssr = Math.max(dst.ssr || 0, val.ssr || 0);
+        dst.ssrPlus = Math.max(dst.ssrPlus || 0, val.ssrPlus || 0);
+        dst.ur = Math.max(dst.ur || 0, val.ur || 0);
+        delete S.bannerPity[k];
+      });
+    }
+
+    function getBannerTypeKey(b) {
+      return (b && b.type) || "standard";
+    }
+
+    // Override getBannerPityState để lưu xuyên suốt theo b.type
+    getBannerPityState = function(b) {
+      ensureShardState();
+      migrateBannerPityToType();
+      const t = getBannerTypeKey(b);
+      if (!S.bannerPity[t]) S.bannerPity[t] = { sr: 0, ssr: 0, ssrPlus: 0, ur: 0 };
+      return S.bannerPity[t];
+    };
+
+    function getGuaranteeState(b) {
+      migrateBannerPityToType();
+      const t = getBannerTypeKey(b);
+      if (!S.bannerGuarantee[t]) S.bannerGuarantee[t] = {};
+      return S.bannerGuarantee[t];
+    }
+
+    const _v44IsLim0 = c => !c.lim || c.lim === 0;
+
+    function pickWith5050(b, rarity, upIds) {
+      const lim0Pool = CHARS.filter(c => c.rarity === rarity && _v44IsLim0(c));
+      const upList = (upIds || []).map(id => CHARS.find(c => c.id === id)).filter(c => c && c.rarity === rarity);
+      const bType = getBannerTypeKey(b);
+
+      if (bType === "standard" || !upList.length) {
+        const pool = lim0Pool.length ? lim0Pool : CHARS.filter(c => c.rarity === rarity);
+        const src = pool.length ? pool : CHARS;
+        return src[Math.random() * src.length | 0];
+      }
+
+      const gMap = getGuaranteeState(b);
+      const gKey = rarity === "SSR+" ? "ssrPlus" : (rarity === "UR" ? "ur" : "ssr");
+      const offPool = lim0Pool.filter(c => !upList.some(u => u.id === c.id));
+
+      if (gMap[gKey] || !offPool.length) {
+        gMap[gKey] = false;
+        return upList[Math.random() * upList.length | 0];
+      }
+
+      // 50/50
+      if (Math.random() < 0.5) {
+        gMap[gKey] = false;
+        return upList[Math.random() * upList.length | 0];
+      } else {
+        gMap[gKey] = true;
+        return offPool[Math.random() * offPool.length | 0];
+      }
+    }
+
+    // Override hiển thị góc pity kèm nhãn Bảo hiểm 100%
+    getBannerPityPillsHtml = function(b) {
+      const bp = getBannerPityState(b);
+      const gMap = getGuaranteeState(b);
+      const cfgPity = (CFG.bannerPity && CFG.bannerPity[b.type]) || {};
+      if (b.type === "standard") {
+        const srRem = Math.max(0, (cfgPity.sr || 100) - (bp.sr || 0));
+        const ssrRem = Math.max(0, (cfgPity.ssr || 150) - (bp.ssr || 0));
+        return `<span class="pity-corner-pill">SR còn: ${srRem}</span><span class="pity-corner-pill">SSR còn: ${ssrRem}</span>`;
+      }
+      if (b.type === "limited") {
+        const ssrRem = Math.max(0, (cfgPity.ssr || 100) - (bp.ssr || 0));
+        const ssrPlusRem = Math.max(0, (cfgPity.ssrPlus || 200) - (bp.ssrPlus || 0));
+        const gBadges = [];
+        if (gMap.ssr) gBadges.push(`<span class="pity-corner-pill" style="border-color:#ffd36b;color:#ffd36b">SSR: Bảo hiểm 100%</span>`);
+        if (gMap.ssrPlus) gBadges.push(`<span class="pity-corner-pill ssrplus" style="border-color:#fb7185;color:#fecdd3">SSR+: Bảo hiểm 100%</span>`);
+        return `<span class="pity-corner-pill">SSR còn: ${ssrRem}</span><span class="pity-corner-pill ssrplus">SSR+ còn: ${ssrPlusRem}</span>${gBadges.join("")}`;
+      }
+      const ssrPlusRem = Math.max(0, (cfgPity.ssrPlus || 180) - (bp.ssrPlus || 0));
+      const urRem = Math.max(0, (cfgPity.ur || 500) - (bp.ur || 0));
+      const gBadges = [];
+      if (gMap.ssrPlus) gBadges.push(`<span class="pity-corner-pill ssrplus" style="border-color:#fb7185;color:#fecdd3">SSR+: Bảo hiểm 100%</span>`);
+      if (gMap.ur) gBadges.push(`<span class="pity-corner-pill ur" style="border-color:#fde047;color:#fef08a">UR: Bảo hiểm 100%</span>`);
+      return `<span class="pity-corner-pill ssrplus">SSR+ còn: ${ssrPlusRem}</span><span class="pity-corner-pill ur">UR còn: ${urRem}</span>${gBadges.join("")}`;
+    };
+
+    // Giao diện mở thẻ: Ngôi sao 4 cánh -> thẻ đen thui -> bùm hiện card -> nút Tiếp tục / Bỏ qua (Skip)
+    let _rollFxState = null;
+
+    function finishRollFxToSummary() {
+      const ov = document.getElementById("roll-fx-overlay");
+      if (ov) ov.remove();
+      _rollFxState = null;
+      revealMode = "stage";
+      draw();
+    }
+
+    function startRollFx(items, bestRarity) {
+      const old = document.getElementById("roll-fx-overlay");
+      if (old) old.remove();
+      _rollFxState = {
+        items: items.slice(),
+        bestRarity: bestRarity || "PART",
+        phase: "star", // "star" -> "card"
+        index: 0,
+        revealed: false
+      };
+      renderRollFxOverlay();
+      setTimeout(() => {
+        if (_rollFxState && _rollFxState.phase === "star") {
+          _rollFxState.phase = "card";
+          _rollFxState.revealed = false;
+          renderRollFxOverlay();
+          setTimeout(() => {
+            if (_rollFxState && _rollFxState.phase === "card" && !_rollFxState.revealed) {
+              _rollFxState.revealed = true;
+              renderRollFxOverlay();
+            }
+          }, 1300);
+        }
+      }, 1500);
+    }
+
+    function advanceRollFx() {
+      if (!_rollFxState) return;
+      if (_rollFxState.phase === "star") {
+        _rollFxState.phase = "card";
+        _rollFxState.revealed = false;
+        renderRollFxOverlay();
+        return;
+      }
+      if (!_rollFxState.revealed) {
+        _rollFxState.revealed = true;
+        renderRollFxOverlay();
+        return;
+      }
+      if (_rollFxState.index < _rollFxState.items.length - 1) {
+        _rollFxState.index++;
+        _rollFxState.revealed = false;
+        renderRollFxOverlay();
+        setTimeout(() => {
+          if (_rollFxState && _rollFxState.phase === "card" && !_rollFxState.revealed) {
+            _rollFxState.revealed = true;
+            renderRollFxOverlay();
+          }
+        }, 1300);
+      } else {
+        finishRollFxToSummary();
+      }
+    }
+
+    function renderRollFxOverlay() {
+      if (!_rollFxState) return;
+      let ov = document.getElementById("roll-fx-overlay");
+      if (!ov) {
+        ov = document.createElement("div");
+        ov.id = "roll-fx-overlay";
+        document.body.appendChild(ov);
+      }
+      const starColor = V44_RAR_COLOR[_rollFxState.bestRarity] || V44_RAR_COLOR.PART;
+      const skipBtn = `<button type="button" class="roll-skip-btn" onclick="finishRollFxToSummary()">Bỏ qua</button>`;
+
+      if (_rollFxState.phase === "star") {
+        ov.innerHTML = `
+          ${skipBtn}
+          <div class="roll-star-wrap">
+            <div class="roll-star-4" style="--star-c:${starColor}"></div>
+          </div>`;
+        return;
+      }
+
+      const cur = _rollFxState.items[_rollFxState.index];
+      const total = _rollFxState.items.length;
+      const isLast = _rollFxState.index >= total - 1;
+      const curRarKey = cur.part ? "PART" : (cur.rarity || "R");
+      const curRarColor = V44_RAR_COLOR[curRarKey] || V44_RAR_COLOR.PART;
+      const cardHtml = !_rollFxState.revealed
+        ? `<div class="roll-card-black" style="--card-rar-c:${curRarColor}" onclick="advanceRollFx()">?</div>`
+        : `<div class="roll-card-boom">${
+            cur.part
+              ? `<div class="card PART"><span class="rar-badge PART">G</span><div class="part-icon">⚙️</div><b>Mảnh linh kiện<br>×${cur.qty}</b></div>`
+              : card(cur, S.seen[cur.id])
+          }</div>`;
+      const btnLabel = !_rollFxState.revealed ? "Mở thẻ" : (isLast ? "Tổng kết" : "Tiếp tục");
+
+      ov.innerHTML = `
+        ${skipBtn}
+        <div class="roll-single-stage">
+          <div class="roll-progress-lbl">${_rollFxState.index + 1} / ${total}</div>
+          <div class="roll-card-slot">${cardHtml}</div>
+          <button type="button" class="roll-next-btn" onclick="advanceRollFx()">${btnLabel}</button>
+        </div>`;
+    }
+
+    // Override pull() theo toàn bộ luật v44
+    pull = function(n, i) {
+      const b = BANNERS[i];
+      if (!b || !openB(b)) { msg = "Banner đã đóng."; return draw(); }
+      const bKey = getBannerKey(b);
+      historyBannerKey = bKey;
+      const pr = getBannerPrices(b);
+      const cost = n === 10 ? pr.x10 : pr.x1;
+      if (S.coins < cost) return;
+      S.coins -= cost;
+      last = [];
+      const bp = getBannerPityState(b);
+      const cfgPity = (CFG.bannerPity && CFG.bannerPity[b.type]) || {};
+      let gainedParts = 0, gainedNormal = 0, gainedHigh = 0;
+
+      for (let k = 0; k < n; k++) {
+        bp.sr = (bp.sr || 0) + 1;
+        bp.ssr = (bp.ssr || 0) + 1;
+        bp.ssrPlus = (bp.ssrPlus || 0) + 1;
+        bp.ur = (bp.ur || 0) + 1;
+        let c = null;
+
+        if (b.type === "standard") {
+          if (bp.ssr >= (cfgPity.ssr || 150)) { c = pickWith5050(b, "SSR", []); bp.ssr = 0; bp.sr = 0; }
+          else if (bp.sr >= (cfgPity.sr || 100)) { c = pickWith5050(b, "SR", []); bp.sr = 0; }
+          else {
+            const mult = 1 + luck() / 100;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const rR = (CFG.rates.R || 7) * mult;
+            const x = Math.random() * 100;
+            if (x < rSsr) { c = pickWith5050(b, "SSR", []); bp.ssr = 0; bp.sr = 0; }
+            else if (x < rSsr + rSr) { c = pickWith5050(b, "SR", []); bp.sr = 0; }
+            else if (x < rSsr + rSr + rR) c = pickWith5050(b, "R", []);
+          }
+        } else if (b.type === "limited") {
+          const urChance = ((CFG.rates && CFG.rates.UR) || 0.0000001) / 100;
+          if (Math.random() < urChance) {
+            c = pickWith5050(b, "UR", b.featuredUr);
+          } else if (bp.ssrPlus >= (cfgPity.ssrPlus || 200)) {
+            c = pickWith5050(b, "SSR+", b.featuredSsrPlus); bp.ssrPlus = 0; bp.ssr = 0;
+          } else if (bp.ssr >= (cfgPity.ssr || 100)) {
+            c = pickWith5050(b, "SSR", b.rateUpSsr); bp.ssr = 0;
+          } else {
+            const mult = 1 + luck() / 100;
+            const rSsrPlus = (CFG.rates["SSR+"] || 0.05) * mult;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const rR = (CFG.rates.R || 7) * mult;
+            const x = Math.random() * 100;
+            if (x < rSsrPlus) { c = pickWith5050(b, "SSR+", b.featuredSsrPlus); bp.ssrPlus = 0; bp.ssr = 0; }
+            else if (x < rSsrPlus + rSsr) { c = pickWith5050(b, "SSR", b.rateUpSsr); bp.ssr = 0; }
+            else if (x < rSsrPlus + rSsr + rSr) c = pickWith5050(b, "SR", []);
+            else if (x < rSsrPlus + rSsr + rSr + rR) c = pickWith5050(b, "R", []);
+          }
+        } else {
+          if (bp.ur >= (cfgPity.ur || 500)) {
+            c = pickWith5050(b, "UR", b.featuredUr); bp.ur = 0; bp.ssrPlus = 0;
+          } else if (bp.ssrPlus >= (cfgPity.ssrPlus || 180)) {
+            c = pickWith5050(b, "SSR+", b.featuredSsrPlus); bp.ssrPlus = 0;
+          } else {
+            const mult = 1 + luck() / 100;
+            const rUr = ((CFG.rates && CFG.rates.UR) || 0.0000001) * mult;
+            const rSsrPlus = (CFG.rates["SSR+"] || 0.05) * mult;
+            const rSsr = (CFG.rates.SSR || 0.4) * mult;
+            const rSr = (CFG.rates.SR || 2.5) * mult;
+            const x = Math.random() * 100;
+            if (x < rUr) { c = pickWith5050(b, "UR", b.featuredUr); bp.ur = 0; bp.ssrPlus = 0; }
+            else if (x < rUr + rSsrPlus) { c = pickWith5050(b, "SSR+", b.featuredSsrPlus); bp.ssrPlus = 0; }
+            else if (x < rUr + rSsrPlus + rSsr) c = pickWith5050(b, "SSR", []);
+            else if (x < rUr + rSsrPlus + rSsr + rSr) c = pickWith5050(b, "SR", []);
+          }
+        }
+
+        const tStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        S.stats.pulls++;
+        if (c) {
+          if (c.rarity === "UR") S.stats.ur = (S.stats.ur || 0) + 1;
+          else if (c.rarity === "SSR+") S.stats.ssrPlus++;
+          else if (c.rarity === "SSR") S.stats.ssr++;
+          else if (c.rarity === "SR") S.stats.sr++;
+          const sh = give(c);
+          if (sh?.kind === "normal") gainedNormal += sh.qty;
+          if (sh?.kind === "high") gainedHigh += sh.qty;
+          // 100% rớt kèm Mảnh linh kiện khi trúng nhân vật
+          const bonusPart = V44_SHARD_BONUS[c.rarity] || 2;
+          S.parts = (S.parts || 0) + bonusPart;
+          S.stats.parts += bonusPart;
+          gainedParts += bonusPart;
+          last.push(c);
+          pushBannerHistory(bKey, { name: `${c.name} (+${bonusPart} mảnh)`, rarity: c.rarity, t: tStr });
+        } else {
+          const pq = CFG.partDropMin + (Math.random() * (CFG.partDropMax - CFG.partDropMin + 1) | 0);
+          S.parts = (S.parts || 0) + pq;
+          S.stats.parts += pq;
+          gainedParts += pq;
+          last.push({ part: true, qty: pq });
+          pushBannerHistory(bKey, { name: `Mảnh linh kiện ×${pq}`, rarity: "PART", t: tStr });
+        }
+      }
+
+      const ord = { PART: 0, R: 1, SR: 2, SSR: 3, "SSR+": 4, UR: 5 };
+      let best = "PART";
+      last.forEach(item => { const r = item.part ? "PART" : item.rarity; if ((ord[r] || 0) > (ord[best] || 0)) best = r; });
+      flashRar = (best === "SR" || best === "SSR" || best === "SSR+" || best === "UR") ? best : "";
+      playChime(best);
+      const notes = [];
+      if (gainedParts) notes.push(`+${gainedParts} Mảnh linh kiện`);
+      if (gainedNormal) notes.push(`+${gainedNormal} Mảnh thường (S/SR)`);
+      if (gainedHigh) notes.push(`+${gainedHigh} Mảnh cao cấp`);
+      msg = notes.length ? `Nhận thêm: ${notes.join(", ")}.` : "";
+      flashRar = "";
+      startRollFx(last, best);
+    };
 
   </script>
 </body>
